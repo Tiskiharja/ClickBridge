@@ -106,10 +106,15 @@ public final class OpenBikeControlServer {
     /// Returns the number of clients to which the edge was sent.
     @discardableResult
     public func button(_ shift: OpenBikeControlShift, pressed: Bool) -> Int {
+        button(shift, pressed: pressed, source: .synthetic)
+    }
+
+    @discardableResult
+    func button(_ shift: OpenBikeControlShift, pressed: Bool, source: OpenBikeControlShiftSource) -> Int {
         dispatchPrecondition(condition: .onQueue(.main))
         var sent = 0
         for client in clients.values where client.ready {
-            if client.button(shift, pressed: pressed) { sent += 1 }
+            if client.button(shift, pressed: pressed, source: source) { sent += 1 }
         }
         return sent
     }
@@ -199,8 +204,8 @@ private final class OpenBikeControlPeer {
         onClose(wasReady)
     }
 
-    func button(_ shift: OpenBikeControlShift, pressed: Bool) -> Bool {
-        guard let frame = state.button(shift, pressed: pressed) else { return false }
+    func button(_ shift: OpenBikeControlShift, pressed: Bool, source: OpenBikeControlShiftSource) -> Bool {
+        guard let frame = state.button(shift, pressed: pressed, source: source) else { return false }
         return send(frame)
     }
 

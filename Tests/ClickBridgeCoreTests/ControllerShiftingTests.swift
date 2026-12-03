@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Network
 #if !CLICKBRIDGE_STANDALONE_TESTS
@@ -6,15 +7,18 @@ import XCTest
 #endif
 
 /// Runs the production router and TCP listener with raw BLE reports from a fake link.
-final class RightControllerWireFixture {
+final class ControllerWireFixture {
     enum Failure: Error {
         case timedOut
         case unexpectedStatus(Data?)
         case unexpectedShifts(Data?)
+        case unexpectedPowerState
     }
 
     private let right = SessionFixture(side: .right)
-    private let left = SessionFixture(side: .left)
+    private let left = SessionFixture(side: .left, leftMode: .scheduledRestart)
+    private let notifications = NotificationCenter()
+    private var powerObserver: ClickBluetoothPowerObserver?
     private var server: OpenBikeControlServer?
     private var client: NWConnection?
     private var continuation: CheckedContinuation<Void, Error>?
@@ -22,7 +26,7 @@ final class RightControllerWireFixture {
 
     @MainActor
     static func run() async throws {
-        let fixture = RightControllerWireFixture()
+        let fixture = ControllerWireFixture()
         try await withCheckedThrowingContinuation { fixture.start($0) }
     }
 
@@ -33,10 +37,20 @@ final class RightControllerWireFixture {
         }
         self.server = server
         for controller in [right, left] {
-            controller.onEvent = { [weak server] event in server?.routeRightShift(event) }
-            controller.handshake()
-            controller.buttons()
+            controller.onEvent = { [weak server] event in server?.routeShift(event) }
         }
+        let powerObserver = ClickBluetoothPowerObserver(center: notifications, connect: { [weak self] in
+            guard let self else { return }
+            for controller in [self.right, self.left] {
+                controller.handshake()
+                controller.buttons()
+            }
+        }, disconnect: { [weak self] in
+            self?.right.session.disconnected()
+            self?.left.session.disconnected()
+        })
+        self.powerObserver = powerObserver
+        powerObserver.start()
 
         // A release of this press must not be sent to a client that connects later.
         right.buttons(.b)
@@ -73,7 +87,7 @@ final class RightControllerWireFixture {
 
     private func sendReports() {
         right.buttons()
-        left.buttons(.leftMinus, .rightPlus, .b)
+        left.buttons(.rightPlus, .b)
         left.buttons()
         right.buttons(.a)
         right.buttons(.rightPlus)
@@ -87,10 +101,43 @@ final class RightControllerWireFixture {
         right.buttons(.rightPlus)
         right.buttons()
 
+        right.buttons(.b)
+        left.buttons(.leftMinus)
+        left.clock.advance(by: .seconds(50))
+        right.buttons(.rightPlus, .b)
+        right.buttons(.b)
+        right.buttons()
+        left.session.disconnected()
+        left.handshake()
+        left.buttons(.leftMinus)
+        left.buttons()
+        left.buttons(.leftMinus)
+        left.buttons()
+
+        notifications.post(name: NSWorkspace.willSleepNotification, object: nil)
+        left.clock.advance(by: .seconds(75))
+        guard left.writes.filter({ $0 == Data([0x18]) }).count == 1, left.session.state == .disconnected else {
+            finish(.failure(Failure.unexpectedPowerState))
+            return
+        }
+        notifications.post(name: NSWorkspace.didWakeNotification, object: nil)
+        left.clock.advance(by: .seconds(49))
+        guard left.writes.filter({ $0 == Data([0x18]) }).count == 1, left.session.state == .ready else {
+            finish(.failure(Failure.unexpectedPowerState))
+            return
+        }
+        right.buttons(.rightPlus)
+        right.buttons()
+
         let expected = Data([
             1, 1, 1, 1, 1, 0, // A right + press/release, with its duplicate suppressed.
             1, 2, 1, 1, 2, 0, // Right B, released when Bluetooth disconnects.
-            1, 1, 1, 1, 1, 0  // A new right + press after reconnecting with B held.
+            1, 1, 1, 1, 1, 0, // A new right + press after reconnecting with B held.
+            1, 2, 1,           // Right B held through an overlapping left − and left restart.
+            1, 1, 1, 1, 1, 0, // Right + during the left restart.
+            1, 2, 0,           // The final physical release ends Shift Down.
+            1, 2, 1, 1, 2, 0, // Left − works on a fresh press after re-handshake.
+            1, 1, 1, 1, 1, 0  // Shifts still reach the same peer after simulated sleep and wake.
         ])
         client?.receive(minimumIncompleteLength: expected.count, maximumLength: expected.count + 3) {
             [weak self] data, _, _, error in
@@ -110,16 +157,17 @@ final class RightControllerWireFixture {
         self.continuation = nil
         timeout?.cancel()
         client?.cancel()
+        powerObserver?.stop()
         server?.stop()
         continuation.resume(with: result)
     }
 }
 
 #if !CLICKBRIDGE_STANDALONE_TESTS
-final class RightControllerShiftingTests: XCTestCase {
+final class ControllerShiftingTests: XCTestCase {
     @MainActor
-    func testRightControllerShiftsOverTCP() async throws {
-        try await RightControllerWireFixture.run()
+    func testControllerShiftsOverTCP() async throws {
+        try await ControllerWireFixture.run()
     }
 }
 #endif

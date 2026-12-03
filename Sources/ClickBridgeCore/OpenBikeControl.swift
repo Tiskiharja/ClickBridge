@@ -119,25 +119,34 @@ struct OpenBikeControlReader {
     }
 }
 
+enum OpenBikeControlShiftSource: Hashable {
+    case synthetic, left, right
+}
+
 struct OpenBikeControlClientState {
     private var appInfo: OpenBikeControlAppInfo?
-    private var pressed: Set<OpenBikeControlShift> = []
+    private var held: [OpenBikeControlShift: Set<OpenBikeControlShiftSource>] = [:]
 
     mutating func apply(_ message: OpenBikeControlReader.Message) -> [Data] {
         guard case let .appInfo(info) = message else { return [] }
         appInfo = info
         return OpenBikeControlShift.allCases.compactMap { shift in
-            guard !info.supports(shift) else { return nil }
-            return button(shift, pressed: false)
+            guard !info.supports(shift), held.removeValue(forKey: shift) != nil else { return nil }
+            return OpenBikeControl.button(shift, pressed: false)
         }
     }
 
-    mutating func button(_ shift: OpenBikeControlShift, pressed isPressed: Bool) -> Data? {
-        if isPressed {
-            guard appInfo?.supports(shift) != false, pressed.insert(shift).inserted else { return nil }
+    mutating func button(_ shift: OpenBikeControlShift, pressed: Bool,
+                         source: OpenBikeControlShiftSource = .synthetic) -> Data? {
+        if pressed {
+            guard appInfo?.supports(shift) != false else { return nil }
+            let wasHeld = held[shift] != nil
+            held[shift, default: []].insert(source)
+            guard !wasHeld else { return nil }
         } else {
-            guard pressed.remove(shift) != nil else { return nil }
+            guard held[shift]?.remove(source) != nil, held[shift]?.isEmpty == true else { return nil }
+            held.removeValue(forKey: shift)
         }
-        return OpenBikeControl.button(shift, pressed: isPressed)
+        return OpenBikeControl.button(shift, pressed: pressed)
     }
 }

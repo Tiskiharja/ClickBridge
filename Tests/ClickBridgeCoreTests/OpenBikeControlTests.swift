@@ -84,6 +84,10 @@ enum OpenBikeControlFixtures {
         check(client.button(.down, pressed: true) == Data([1, 2, 1]), "zero button count allows all")
         client = OpenBikeControlClientState()
         check(client.button(.down, pressed: false) == nil, "no held state on a new client")
+        check(client.button(.down, pressed: true, source: .right) == Data([1, 2, 1]), "right owns Shift Down")
+        check(client.button(.down, pressed: true, source: .left) == nil, "overlapping down sources share one state")
+        check(client.button(.down, pressed: false, source: .left) == nil, "left release preserves right hold")
+        check(client.button(.down, pressed: false, source: .right) == Data([1, 2, 0]), "last source releases Shift Down")
         let txt = OpenBikeControl.txtRecord(id: UUID(uuidString: "01234567-89AB-CDEF-0123-456789ABCDEF")!)
         check(txt == [
             "version": "1", "id": "01234567-89ab-cdef-0123-456789abcdef", "name": "ClickBridge",

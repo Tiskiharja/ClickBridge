@@ -65,10 +65,10 @@ private enum ClickSideTests {
         }
         print("Passed \(protocolChecks) OpenBikeControl protocol checks")
         do {
-            try await RightControllerWireFixture.run()
-            print("Passed right controller wire test")
+            try await ControllerWireFixture.run()
+            print("Passed controller wire and power test")
         } catch {
-            print("FAIL: right controller wire test: \(error)")
+            print("FAIL: controller wire and power test: \(error)")
             exit(1)
         }
     }

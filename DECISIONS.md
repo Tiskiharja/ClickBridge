@@ -73,3 +73,7 @@ The bridge mode connects to the right Click V2 and routes right + and B press an
 ## D019 — Schedule the pinned left reset and observe the resulting BLE drop
 
 Use the left reset byte and 50-second post-handshake delay from pinned TrainerHUD. Clear reported input and wait in restarting for the peripheral disconnect. A five-second local watchdog reports restart timeout before the transport falls back to cancelling the host BLE link. Right-side sessions and network peers remain independent. Successful re-handshake starts a fresh timer. Disconnect and shutdown cancel the old timer.
+
+## D020 — Keep experimental left modes explicit
+
+Keep the verified right-only bridge as the default. Scheduled left restart and manual prior activation each require a CLI flag. The manual mode writes TrainerHUD's pinned command after the left handshake. macOS workspace sleep and wake notifications stop and rebuild Bluetooth sessions while leaving the TCP listener running. When right B and left minus overlap, each client tracks both sources and releases the shared Shift Down state only after the remaining source releases.

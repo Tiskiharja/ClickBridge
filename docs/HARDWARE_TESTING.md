@@ -64,6 +64,23 @@ The automated test sent synthetic BLE reports through the production router and 
 3. With the trainer paired directly to MyWhoosh, enable virtual shifting and ride in a gear away from either limit. Tap the physical right `+` and then `B`. Expect one displayed gear step up and one down, with `rightPlus` and `b` press and release lines in the terminal. Hold `+` for several seconds to confirm it shifts just once. Tap `A` and confirm the gear stays put.
 4. Record the displayed gear before and after each tap, the corresponding log lines, and the trainer connection in MyWhoosh. Press Control-C to stop the bridge.
 
+## M4 — Test both controllers with scheduled left restarts
+
+Start with two or three restart cycles before attempting the 60-minute ride. The mode is opt-in. The automated test covered the restart timer, left and right routing on the same TCP connection, held-button cleanup, and simulated sleep and wake. Physical restart behavior and latency remain pending.
+
+1. Quit the old ClickBridge process and any other app connected to the controllers. To test operation without manual activation, leave Zwift closed and note if the controllers were recently activated there.
+2. Build and start the dual-controller bridge:
+
+   ```sh
+   CLANG_MODULE_CACHE_PATH="$PWD/.build/module-cache" swift build --build-system native --disable-sandbox
+   .build/debug/clickbridge-diagnostic --bridge --left-restart
+   ```
+
+3. Pair ClickBridge under **OpenBikeControl** in MyWhoosh, with the trainer connected directly to MyWhoosh. Wake both controllers. When both report `ready`, verify right `+` shifts up and left `−` shifts down. If a side is awaiting input, tap and release once to establish its input baseline.
+4. About 50 seconds after the left handshake, watch for `left: restarting`, then disconnect, reconnect, handshake and readiness. Tap the right `+` or `B` during the left interruption and check that MyWhoosh shifts. After the left is ready again, tap `−` and check for one downshift. Look for any shift without a deliberate press.
+5. Record the timestamped left states and which shifts worked during and after the interruption. The interval from `restarting` to `awaitingInput` captures the reboot and BLE setup. Record the additional interval to `ready` separately. If the diagnostic reports `restartTimedOut`, record that as a host reconnect after timeout. If the left stays unavailable, stop the trial and use `--bridge` for right-only operation.
+6. If the initial cycles pass, repeat through a 60-minute ride. Record whether the left resumed after each restart, whether MyWhoosh or the right controller disconnected, any unexpected shifts, and how the trainer was paired. Use `--bridge --left-manual` only for a separate trial after prior manual activation in Zwift.
+
 ## Offline verification
 
 The shared fixture tables can also run without an XCTest installation:
@@ -76,4 +93,4 @@ swiftc -module-cache-path .build/module-cache -D CLICKBRIDGE_STANDALONE_TESTS \
 .build/clickbridge-tests
 ```
 
-Expect seven advertisement cases, 13 notification cases, 13 session checks, 47 OpenBikeControl protocol checks, and the right-controller wire test to pass. With the diagnostic built, `python3 scripts/test-openbikecontrol.py` runs the TCP mock on IPv4 loopback. The diagnostic's `--help` path also runs without starting Bluetooth.
+Expect seven advertisement cases, 13 notification cases, 24 session checks, 51 OpenBikeControl protocol checks, and the controller wire and power test to pass. With the diagnostic built, `python3 scripts/test-openbikecontrol.py` runs the TCP mock on IPv4 loopback. The diagnostic's `--help` path also runs without starting Bluetooth.

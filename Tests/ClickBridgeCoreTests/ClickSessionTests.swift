@@ -166,6 +166,16 @@ enum ClickSessionFixtures {
         check(cancelled.session.state == .disconnected && cancelled.writes.count == 1,
               "cancel a scheduled reset on disconnect or shutdown")
 
+        let manual = SessionFixture(side: .left, leftMode: .manualActivation)
+        manual.handshake()
+        manual.session.receivedSync(Data("RideOn".utf8))
+        manual.clock.advance(by: .seconds(55))
+        check(manual.writes == [Data("RideOn".utf8), Data([0xFF, 0x04, 0x00])] &&
+              manual.session.state == .awaitingInput, "activate left once per handshake without a restart timer")
+        let manualRight = SessionFixture(leftMode: .manualActivation)
+        manualRight.handshake()
+        check(manualRight.writes == [Data("RideOn".utf8)], "never send manual activation to the right")
+
         let encrypted = SessionFixture()
         encrypted.session.connected()
         encrypted.session.subscribed(.async)

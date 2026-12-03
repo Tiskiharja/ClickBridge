@@ -1,7 +1,7 @@
 # Third-party notices
 
 ClickBridge adapts TrainerHUD's manufacturer-data identification and active-low
-digital button masks, GATT identifiers, RideOn handshake and left-controller restart sequence. The notification fixtures use its digital self-test vectors.
+digital button masks, GATT identifiers, RideOn handshake and left-controller restart and manual-activation sequences. The notification fixtures use its digital self-test vectors.
 
 - Upstream [TrainerHUD](https://github.com/hugoBourretDesmarais/TrainerHUD)
 - Revision `fd57f0eb1dd2e15a734e0e976ff6eb7fcb7e3df0`

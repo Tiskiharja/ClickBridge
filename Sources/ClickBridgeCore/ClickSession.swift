@@ -3,6 +3,7 @@ import Foundation
 public enum ClickLeftMode: Sendable {
     case standard
     case scheduledRestart
+    case manualActivation
 }
 
 public enum ClickConnectionState: Equatable, Sendable {
@@ -50,6 +51,7 @@ final class ClickSession {
 
     private static let rideOn = Data("RideOn".utf8)
     private static let reset = Data([0x18])
+    private static let activate = Data([0xFF, 0x04, 0x00])
     private let side: ClickSide
     private let leftMode: ClickLeftMode
     private let clock: ClickClock
@@ -102,8 +104,15 @@ final class ClickSession {
         cancelTimer?()
         cancelTimer = nil
         state = .awaitingInput
-        guard side == .left, leftMode == .scheduledRestart, state == .awaitingInput else { return }
-        cancelTimer = clock.schedule(after: .seconds(50)) { [weak self] in self?.restart() }
+        guard side == .left, state == .awaitingInput else { return }
+        switch leftMode {
+        case .standard:
+            break
+        case .scheduledRestart:
+            cancelTimer = clock.schedule(after: .seconds(50)) { [weak self] in self?.restart() }
+        case .manualActivation:
+            write(Self.activate)
+        }
     }
 
     func receivedAsync(_ data: Data) {

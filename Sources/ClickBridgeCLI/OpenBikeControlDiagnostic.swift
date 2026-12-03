@@ -3,7 +3,7 @@ import Foundation
 
 final class OpenBikeControlDiagnostic {
     private let server: OpenBikeControlServer
-    private var bluetooth: ClickBluetooth?
+    private var bluetoothPower: ClickBluetoothPowerObserver?
     private var held: OpenBikeControlShift?
     private var release: DispatchWorkItem?
 
@@ -49,12 +49,8 @@ final class OpenBikeControlDiagnostic {
         }
     }
 
-    func start(loopback: Bool, bridge: Bool) throws {
+    func startSynthetic(loopback: Bool) throws {
         try server.start(advertise: !loopback)
-        if bridge {
-            startRightController()
-            return
-        }
         print("Enter up or down for a test shift, or quit to stop.")
         DispatchQueue.global().async { [weak self] in
             while let line = readLine() {
@@ -66,25 +62,28 @@ final class OpenBikeControlDiagnostic {
         }
     }
 
-    private func startRightController() {
-        let bluetooth = ClickBluetooth(sides: [.right], onAvailability: { state in
+    func startBridge(leftMode: ClickLeftMode?) throws {
+        try server.start()
+        let sides: Set<ClickSide> = leftMode == nil ? [.right] : [.right, .left]
+        let origin = ContinuousClock.now
+        let bluetooth = ClickBluetooth(sides: sides, leftMode: leftMode ?? .standard, onAvailability: { state in
             print("Bluetooth: \(state.rawValue)")
         }, onState: { side, state in
-            print("\(side.rawValue): \(state)")
+            print("\(side.rawValue): \(state) at \(origin.duration(to: .now))")
         }, onEvent: { [weak self] event in
             reportClickEvent(event)
-            if let count = self?.server.routeRightShift(event), count == 0, event.phase == .press {
-                print("No connected app accepts this shift.")
-            }
+            self?.server.routeShift(event)
         })
-        self.bluetooth = bluetooth
-        print("Wake the right Click V2. Press Control-C to stop the bridge.")
-        bluetooth.start()
+        let bluetoothPower = ClickBluetoothPowerObserver(bluetooth: bluetooth)
+        self.bluetoothPower = bluetoothPower
+        print(leftMode == nil ? "Wake the right Click V2." : "Wake both Click V2 controllers.")
+        print("Press Control-C to stop the bridge.")
+        bluetoothPower.start()
     }
 
     func stop() {
-        bluetooth?.stop()
-        bluetooth = nil
+        bluetoothPower?.stop()
+        bluetoothPower = nil
         release?.cancel()
         release = nil
         held = nil
