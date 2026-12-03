@@ -22,7 +22,7 @@ The trace establishes physical dual-controller input and Bluetooth power-cycle r
 
 Local Bonjour browse and resolve passed on the Mac. A mock app connected to the advertised endpoint and received a synthetic press and release. MyWhoosh connected and sent its capability list during the first physical test. ClickBridge then rejected an incoming message on every connection attempt. Shifts could not be sent because the socket had already closed.
 
-The follow-up run identified type `0x00` at stream offset 32 after app capabilities. The rebuilt diagnostic now consumes this byte at a record boundary after app-info. The TCP mock remained connected and received a synthetic shift after sending it. Repeat the connection and gear check in MyWhoosh. If it disconnects again, record the first complete `invalid incoming message (...)` line. The diagnostic omits packet payloads and endpoint addresses.
+Follow-up runs identified type `0x00` at stream offset 32 after app capabilities and at offset 0 before app-info. The rebuilt diagnostic consumes this byte at either record boundary. The TCP mock negotiated capabilities and received a synthetic shift after sending zeros in both positions. Repeat the connection and gear check in MyWhoosh. If it disconnects again, record the first complete `invalid incoming message (...)` line. The diagnostic omits packet payloads and endpoint addresses.
 
 1. With MyWhoosh and ClickBridge on the same Mac, build and start the network diagnostic:
 

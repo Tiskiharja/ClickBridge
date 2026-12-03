@@ -55,7 +55,6 @@ struct OpenBikeControlReader {
 
     private var bytes: [UInt8] = []
     private var streamOffset: UInt64 = 0
-    private var receivedAppInfo = false
 
     mutating func receive(_ data: Data) throws -> [Message] {
         bytes.append(contentsOf: data)
@@ -64,8 +63,8 @@ struct OpenBikeControlReader {
 
         records: while cursor < bytes.count {
             switch bytes[cursor] {
-            case 0x00 where receivedAppInfo:
-                // Observed after MyWhoosh app-info. Consume it only at a record boundary.
+            case 0x00:
+                // MyWhoosh sent this at the start of the stream and after app-info.
                 cursor += 1
             case 0x03:
                 guard bytes.count - cursor >= 4 else { break records }
@@ -74,7 +73,6 @@ struct OpenBikeControlReader {
             case 0x04:
                 guard let info = try readAppInfo(at: &cursor) else { break records }
                 messages.append(.appInfo(info))
-                receivedAppInfo = true
             default:
                 throw OpenBikeControlInputError.unexpectedType(bytes[cursor], offset: streamOffset + UInt64(cursor))
             }

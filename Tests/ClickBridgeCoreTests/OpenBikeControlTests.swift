@@ -29,7 +29,6 @@ enum OpenBikeControlFixtures {
         check(emptyInfo == [.appInfo(.init(id: "", version: "", buttonIDs: []))], "empty fields")
 
         let invalid: [(Data, OpenBikeControlInputError)] = [
-            (Data([0]), .unexpectedType(0, offset: 0)),
             (Data([1, 1, 1]), .unexpectedType(1, offset: 0)),
             (Data([4, 2, 0]), .unsupportedVersion(2)),
             (Data([4, 1, 33]), .invalidAppInfoLength(33)),
@@ -49,22 +48,24 @@ enum OpenBikeControlFixtures {
         }
 
         var compatibilityReader = OpenBikeControlReader()
-        let infoAndZero = try compatibilityReader.receive(appInfo + Data([0]))
+        let leadingZero = try compatibilityReader.receive(Data([0]))
+        let infoAndZero = try compatibilityReader.receive(Data([0]) + appInfo + Data([0]))
         let standaloneZero = try compatibilityReader.receive(Data([0]))
         let hapticAfterZero = try compatibilityReader.receive(haptic + Data([0]))
         try compatibilityReader.finish()
-        check(infoAndZero == Array(messages.prefix(1)), "accept zero in the same read as app-info")
+        check(leadingZero.isEmpty, "accept standalone zero at start of stream")
+        check(infoAndZero == Array(messages.prefix(1)), "accept zero before and after app-info in one read")
         check(standaloneZero.isEmpty, "accept standalone zero without producing a message")
         check(hapticAfterZero == [.haptic], "preserve haptic parsing after zero bytes")
 
         var offsetReader = OpenBikeControlReader()
-        _ = try offsetReader.receive(appInfo.prefix(2))
+        _ = try offsetReader.receive(Data([0]) + appInfo.prefix(2))
         _ = try offsetReader.receive(appInfo.dropFirst(2))
         do {
             _ = try offsetReader.receive(Data([0]) + haptic + Data([0xFE]))
             check(false, "reject unexpected type after valid records")
         } catch let error as OpenBikeControlInputError {
-            check(error == .unexpectedType(0xFE, offset: UInt64(stream.count + 1)),
+            check(error == .unexpectedType(0xFE, offset: UInt64(stream.count + 2)),
                   "report stream offset across reads and ignored bytes")
         }
 

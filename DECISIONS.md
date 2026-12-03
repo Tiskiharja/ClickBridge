@@ -61,3 +61,7 @@ MyWhoosh reached the TCP listener and sent capabilities, followed by a parser re
 ## D016 — Tolerate the observed zero byte after MyWhoosh app-info
 
 The second MyWhoosh trial reported `0x00` at stream offset 32 after capabilities. The pinned app-to-device format specifies no message starting with that byte. As a compatibility trial, consume it as a no-op at a record boundary after valid app-info. Keep all other framing checks in effect. The local mock confirmed shift delivery after the byte. Its meaning and MyWhoosh gear behavior remain unverified.
+
+## D017 — Handle a leading zero as well as a post-capability zero
+
+The next MyWhoosh trial sent `0x00` as the first byte on a new connection. Remove the app-info prerequisite from the boundary check in D016. The loopback test now verifies negotiation and shifting when zeros arrive on both sides of app-info. Unexpected message types still close the connection.
