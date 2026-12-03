@@ -14,6 +14,7 @@ public enum ClickConnectionState: Equatable, Sendable {
 
 public enum ClickConnectionError: String, Error, Sendable {
     case connectionFailed
+    case discoveryTimedOut
     case missingService
     case missingCharacteristics
     case subscriptionFailed

@@ -41,3 +41,7 @@ Use the pinned TrainerHUD digital masks for Click V2. The bridge requires an exp
 ## D011 — Session readiness and button baseline
 
 A Click V2 link subscribes to both notification characteristics before sending RideOn. It stays in awaiting-input after the acknowledgement until it receives a valid digital report. The initial report establishes the held-button baseline, so a held button across a reconnect cannot cause a press. If the controller sends its first report on a button press, that press establishes the baseline and the next press is eligible. Emit releases only for previously reported presses and clear them on every teardown. Filter the shared digital bitmap by the physical side so a left-side relay never creates a duplicate right event. Report encrypted RideOn replies and lost-control messages as connection errors.
+
+## D012 — Scope Bluetooth discovery and retries per side
+
+Scan the two service advertisements from pinned TrainerHUD and establish a link only when Click V2 manufacturer data identifies a side. Keep separate characteristic discovery, timers and sessions for each peripheral. Use a 20-second local setup timeout and retry ordinary disconnections after one to eight seconds with backoff. Stop automatic retries after loss of control or an encrypted handshake until the diagnostic is restarted or Bluetooth is cycled. The diagnostic embeds the macOS Bluetooth usage description and prints only availability, side, state and normalized events.
