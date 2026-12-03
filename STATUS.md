@@ -1,9 +1,7 @@
 # Current status
 
-- M0.1 complete. Inspected clean sibling checkouts, pinned all three revisions, verified licenses and documented actual controller and TCP implementation paths in [RESEARCH.md](docs/RESEARCH.md).
-- M0.2 automated diagnostic complete. A standalone `swiftc` build of TrainerHUD's unchanged SelfTest and parser sources passed all 24 checks (`ALL PASSED`, exit 0). The full upstream UI build remains unverified. Default SwiftPM failed to initialize and its native backend reached a missing SwiftUIMacros plugin. See the research notes for the tested command and manual procedure.
-- OpenBikeControl example codec tests passed. Discovery and BLE cases required unavailable optional Python dependencies (zeroconf and bless).
-- Hardware checks pending. The manual procedure keeps the trainer powered off and firmware unchanged.
-- Last Git checkpoint none. The repository has an empty history. `git add` still failed creating `.git/index.lock` with `Operation not permitted`. Research and progress are saved in workspace files.
-
-- Next task M0.3. First save the reviewed M0.1–M0.2 Git checkpoint once Git metadata is writable. Then build and test the minimal Swift package. The controller-only physical trial can run independently.
+- Last Git checkpoint `1d7e183`. M0.1 and the automated portion of M0.2 are complete. Pinned TrainerHUD headless self-test passed all 24 checks. The upstream full UI build and physical checks are pending. See [RESEARCH.md](docs/RESEARCH.md).
+- M0.3 verified. The dependency-free macOS 14 Swift package built with `CLANG_MODULE_CACHE_PATH="$PWD/.build/module-cache" swift build --build-system native --disable-sandbox`. Default `swift test` hit XCBuild's property-list initialization failure. Native `swift test` reached test compilation but XCTest is missing in the local Command Line Tools.
+- M1.1 partial. Manufacturer payload identification passed seven cases using the same fixture table as the XCTest wrapper. Ran `swiftc -module-cache-path .build/module-cache -D CLICKBRIDGE_STANDALONE_TESTS Sources/ClickBridgeCore/ClickSide.swift Tests/ClickBridgeCoreTests/ClickSideTests.swift -o .build/click-side-tests && .build/click-side-tests`.
+- Next checkpoint the package and tested identification. Then continue M1.1 with the active-low packet decoder and controller handshake.
+- Checkpoint pending. The session still has read-only Git metadata. Staging failed with `.git/index.lock: Operation not permitted`. Source, tests and state are intact in the working tree.

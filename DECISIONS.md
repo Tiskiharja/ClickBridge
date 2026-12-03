@@ -27,3 +27,9 @@ Verified clean sibling checkouts and license files at the revisions in the resea
 ## D008 — Run upstream parser self-test headlessly
 
 The exact TrainerHUD SwiftPM app build failed in this Command Line Tools environment. Native SwiftPM exposed a missing SwiftUIMacros plugin in the UI files. A temporary entry point invoking the unchanged SelfTest and parser sources exercises the upstream fixtures without starting Bluetooth or changing the checkout.
+
+## D009 — Swift package and fixture harness
+
+Use Swift tools 5.9, a macOS 14 deployment target, a dependency-free core library and XCTest. The first core type uses the pinned TrainerHUD manufacturer and product bytes. Its tests use short synthetic advertisements covering each side, unknown vendors and products, truncated data and a nonzero data slice offset.
+
+The local Command Line Tools compile the library but lack XCTest. Keep the XCTest target for full Xcode and run its shared fixture table locally through a standalone entry point.

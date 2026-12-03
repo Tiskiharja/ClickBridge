@@ -19,7 +19,7 @@ Pinned upstream source evidence is in [docs/RESEARCH.md](docs/RESEARCH.md).
 
 - [x] M0.1 Clone/inspect upstream in an ignored reference directory or outside repo. Pin exact SHAs; verify licenses. Document real source paths, functions, dependencies, packet formats, restart mechanism, build commands, upstream tests, and known firmware caveats in `docs/RESEARCH.md`. Verify actual upstream commands instead of assuming them.
 - [x] M0.2 Build/run upstream TrainerHUD diagnostic path as applicable (headless self-test passed, full UI build unverified). Avoid connecting to trainer. Provide safe manual steps to check right and left inputs before/after restart without updating firmware. Record macOS and firmware if available; sanitize device identifiers. Hardware result stays pending until tested.
-- [ ] M0.3 Create minimal buildable Swift package and automated test harness, include LICENSE/third-party notices when appropriate. Record target and tooling requirements.
+- [x] M0.3 Create minimal buildable Swift package and automated test harness, include LICENSE/third-party notices when appropriate. Record target and tooling requirements.
 
 ## M1 — Bluetooth subsystem
 - [ ] M1.1 Extract/adapt permitted TrainerHUD code; independently identify/discover/connect each side, handshake, subscribe, decode. Maintain per-controller states: disconnected, discovered, connecting, handshaking, awaiting input, ready, restarting, reconnecting, error. Ready means valid input path, not BLE connection alone.
