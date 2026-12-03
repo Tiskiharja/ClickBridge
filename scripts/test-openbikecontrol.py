@@ -79,7 +79,7 @@ def run(binary):
 
             # A device-to-app message in the opposite direction closes this connection.
             first.sendall(b"\x02\xff\x01")
-            expect_output("OpenBikeControl: invalid incoming message")
+            expect_output("OpenBikeControl: invalid incoming message (unexpected type 0x02 at stream offset 14)")
             if first.recv(1):
                 raise AssertionError("Malformed input did not close the client")
             expect_output("OpenBikeControl: 0 connected")

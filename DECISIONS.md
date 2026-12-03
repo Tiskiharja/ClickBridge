@@ -53,3 +53,7 @@ Implement the MIT-licensed OpenBikeControl specification at `2cfc96d95d0c9e3e893
 ## D014 — Bonjour discovery with same-Mac TCP sessions
 
 Advertise the ClickBridge service through Network.framework on the local Bonjour domain. Accept a TCP peer only on a loopback path or when the connection's local and remote addresses match. The loopback diagnostic instead binds to IPv4 loopback and skips Bonjour. Limit concurrent connections and pending writes, discard capability and pressed state at disconnect, and send an initial status plus periodic status every 45 seconds. The production diagnostic stores a random installation ID for a stable TXT identity. Local smoke tests exercise exact bytes and capability behavior without printing device IDs or endpoints.
+
+## D015 — Diagnose the MyWhoosh reconnect loop
+
+MyWhoosh reached the TCP listener and sent capabilities, followed by a parser rejection on every attempt. The original CLI collapsed every parser failure into the same message. Report the reason and the type and stream offset when available. Preserve frame validation until the actual rejected input is known. Log structural metadata only.

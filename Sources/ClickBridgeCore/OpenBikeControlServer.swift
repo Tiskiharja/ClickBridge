@@ -9,7 +9,7 @@ public final class OpenBikeControlServer {
         case advertisementRemoved
         case clients(Int)
         case capabilitiesUpdated
-        case invalidMessage
+        case invalidMessage(OpenBikeControlInputError)
         case waiting
         case failed
     }
@@ -243,7 +243,9 @@ private final class OpenBikeControlPeer {
                 }
                 if done { try self.reader.finish() }
             } catch {
-                self.onEvent(.invalidMessage)
+                if let failure = error as? OpenBikeControlInputError {
+                    self.onEvent(.invalidMessage(failure))
+                }
                 self.close()
                 return
             }

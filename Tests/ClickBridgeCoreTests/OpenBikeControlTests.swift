@@ -28,13 +28,13 @@ enum OpenBikeControlFixtures {
         let emptyInfo = try reader.receive(Data([4, 1, 0, 0, 0]))
         check(emptyInfo == [.appInfo(.init(id: "", version: "", buttonIDs: []))], "empty fields")
 
-        let invalid: [(Data, OpenBikeControlReader.Failure)] = [
-            (Data([1, 1, 1]), .unexpectedType),
-            (Data([4, 2, 0]), .unsupportedVersion),
-            (Data([4, 1, 33]), .invalidAppInfo),
-            (Data([4, 1, 1, 0xFF, 0, 0]), .invalidAppInfo),
-            (Data([4, 1, 0, 0, 2, 1]), .incompleteMessage),
-            (Data([3, 1]), .incompleteMessage)
+        let invalid: [(Data, OpenBikeControlInputError)] = [
+            (Data([1, 1, 1]), .unexpectedType(1, offset: 0)),
+            (Data([4, 2, 0]), .unsupportedVersion(2)),
+            (Data([4, 1, 33]), .invalidAppInfoLength(33)),
+            (Data([4, 1, 1, 0xFF, 0, 0]), .invalidAppInfoUTF8),
+            (Data([4, 1, 0, 0, 2, 1]), .incompleteMessage(type: 4, bufferedBytes: 6)),
+            (Data([3, 1]), .incompleteMessage(type: 3, bufferedBytes: 2))
         ]
         for (frame, expected) in invalid {
             var reader = OpenBikeControlReader()
@@ -42,9 +42,20 @@ enum OpenBikeControlFixtures {
                 _ = try reader.receive(frame)
                 try reader.finish()
                 check(false, "reject \(expected)")
-            } catch let error as OpenBikeControlReader.Failure {
+            } catch let error as OpenBikeControlInputError {
                 check(error == expected, "reject \(expected)")
             }
+        }
+
+        var offsetReader = OpenBikeControlReader()
+        _ = try offsetReader.receive(appInfo.prefix(2))
+        _ = try offsetReader.receive(appInfo.dropFirst(2))
+        do {
+            _ = try offsetReader.receive(haptic + Data([0xFE]))
+            check(false, "reject unexpected type after valid records")
+        } catch let error as OpenBikeControlInputError {
+            check(error == .unexpectedType(0xFE, offset: UInt64(stream.count)),
+                  "report stream offset independent of TCP reads")
         }
 
         var client = OpenBikeControlClientState()

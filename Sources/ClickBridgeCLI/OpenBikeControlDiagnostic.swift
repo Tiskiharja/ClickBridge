@@ -23,12 +23,28 @@ final class OpenBikeControlDiagnostic {
             case .advertisementRemoved: print("OpenBikeControl: advertisement removed")
             case let .clients(count): print("OpenBikeControl: \(count) connected")
             case .capabilitiesUpdated: print("OpenBikeControl: app capabilities received")
-            case .invalidMessage: print("OpenBikeControl: invalid incoming message")
+            case let .invalidMessage(error):
+                print("OpenBikeControl: invalid incoming message (\(Self.describe(error)))")
             case .waiting: print("OpenBikeControl: waiting for network")
             case .failed:
                 FileHandle.standardError.write(Data("OpenBikeControl listener failed.\n".utf8))
                 exit(1)
             }
+        }
+    }
+
+    private static func describe(_ error: OpenBikeControlInputError) -> String {
+        switch error {
+        case let .unexpectedType(type, offset):
+            return "unexpected type \(String(format: "0x%02X", type)) at stream offset \(offset)"
+        case let .unsupportedVersion(version):
+            return "unsupported app-info format version \(version)"
+        case let .invalidAppInfoLength(length):
+            return "app-info string length \(length) exceeds 32 bytes"
+        case .invalidAppInfoUTF8:
+            return "app-info string contains invalid UTF-8"
+        case let .incompleteMessage(type, count):
+            return "connection ended with \(count) buffered bytes for type \(String(format: "0x%02X", type))"
         }
     }
 

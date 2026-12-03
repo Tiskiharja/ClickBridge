@@ -29,7 +29,7 @@ Pinned upstream source evidence is in [docs/RESEARCH.md](docs/RESEARCH.md).
 ## M2 — OpenBikeControl independently of BLE
 - [x] M2.1 Read actual protocol spec and implement framing, parsing, capability negotiation, identity, button actions, TCP lifecycle and required Bonjour registration. Handle fragmented/coalesced TCP reads. Restrict exposure as far as discovery allows. No public internet forwarding.
 - [x] M2.2 Provide synthetic up/down input via CLI or on-screen controls; create mock client and end-to-end message tests. Test invalid frames, unsupported actions, reconnect cleanup, press/release, disconnect.
-- [ ] M2.3 On actual Mac, use `dns-sd` with service type verified from spec. Confirm MyWhoosh discovers/connects and synthetic actions change displayed gear. Bonjour browse and resolve passed with `dns-sd`. MyWhoosh connection and gear changes are pending. See [HARDWARE_TESTING.md](docs/HARDWARE_TESTING.md).
+- [ ] M2.3 On actual Mac, use `dns-sd` with service type verified from spec. Confirm MyWhoosh discovers/connects and synthetic actions change displayed gear. Bonjour browse and resolve passed with `dns-sd`. MyWhoosh connects and sends capabilities, then the bridge rejects a message. The rejection reason and gear changes remain pending. See [HARDWARE_TESTING.md](docs/HARDWARE_TESTING.md).
 
 ## M3 — Right-side integration
 - [ ] M3.1 Route verified physical right + to gear up, right B to down (confirm labels/packets); left minus to down later. Other buttons unassigned. One shift per deliberate press, no repeat initially, no stale replay after disconnect. Follow spec for action press/release.

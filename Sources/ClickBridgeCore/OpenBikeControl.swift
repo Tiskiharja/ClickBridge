@@ -37,6 +37,15 @@ struct OpenBikeControlAppInfo: Equatable {
     }
 }
 
+/// Parse failures contain framing metadata only.
+public enum OpenBikeControlInputError: Error, Equatable, Sendable {
+    case unexpectedType(UInt8, offset: UInt64)
+    case unsupportedVersion(UInt8)
+    case invalidAppInfoLength(Int)
+    case invalidAppInfoUTF8
+    case incompleteMessage(type: UInt8, bufferedBytes: Int)
+}
+
 /// Decodes only app-to-device messages. The device emits button and status messages.
 struct OpenBikeControlReader {
     enum Message: Equatable {
@@ -44,14 +53,8 @@ struct OpenBikeControlReader {
         case appInfo(OpenBikeControlAppInfo)
     }
 
-    enum Failure: Error, Equatable {
-        case unexpectedType
-        case unsupportedVersion
-        case invalidAppInfo
-        case incompleteMessage
-    }
-
     private var bytes: [UInt8] = []
+    private var streamOffset: UInt64 = 0
 
     mutating func receive(_ data: Data) throws -> [Message] {
         bytes.append(contentsOf: data)
@@ -68,21 +71,25 @@ struct OpenBikeControlReader {
                 guard let info = try readAppInfo(at: &cursor) else { break records }
                 messages.append(.appInfo(info))
             default:
-                throw Failure.unexpectedType
+                throw OpenBikeControlInputError.unexpectedType(bytes[cursor], offset: streamOffset + UInt64(cursor))
             }
         }
 
         bytes.removeFirst(cursor)
+        streamOffset += UInt64(cursor)
         return messages
     }
 
     func finish() throws {
-        if !bytes.isEmpty { throw Failure.incompleteMessage }
+        if let type = bytes.first {
+            throw OpenBikeControlInputError.incompleteMessage(type: type, bufferedBytes: bytes.count)
+        }
     }
 
     private func readAppInfo(at cursor: inout Int) throws -> OpenBikeControlAppInfo? {
         guard bytes.count - cursor >= 3 else { return nil }
-        guard bytes[cursor + 1] == 1 else { throw Failure.unsupportedVersion }
+        let versionByte = bytes[cursor + 1]
+        guard versionByte == 1 else { throw OpenBikeControlInputError.unsupportedVersion(versionByte) }
         var index = cursor + 2
         guard let id = try readString(at: &index),
               let version = try readString(at: &index), index < bytes.count else { return nil }
@@ -97,12 +104,12 @@ struct OpenBikeControlReader {
     private func readString(at index: inout Int) throws -> String? {
         guard index < bytes.count else { return nil }
         let length = Int(bytes[index])
-        guard length <= 32 else { throw Failure.invalidAppInfo }
+        guard length <= 32 else { throw OpenBikeControlInputError.invalidAppInfoLength(length) }
         let start = index + 1
         let end = start + length
         guard end <= bytes.count else { return nil }
         guard let string = String(bytes: bytes[start..<end], encoding: .utf8) else {
-            throw Failure.invalidAppInfo
+            throw OpenBikeControlInputError.invalidAppInfoUTF8
         }
         index = end
         return string
