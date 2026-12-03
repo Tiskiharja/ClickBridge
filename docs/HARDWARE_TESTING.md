@@ -4,7 +4,7 @@
 
 The user ran the diagnostic with both controllers and supplied the terminal output. Both sides progressed through discovery, connection, handshake and readiness. Before the Bluetooth power cycle, the right sent paired presses and releases for `a`, `z`, `y` and `b`, and the left sent paired presses and releases for all four D-pad directions. Both sides rediscovered and returned to ready after Bluetooth was restored. The left reported two D-pad taps and the right reported `a` and `b` again. The supplied trace showed no unmatched releases or repeated presses without releases. Control-C disconnected both sides.
 
-The trace establishes physical dual-controller input and Bluetooth power-cycle recovery. It contains no `rightPlus` or `leftMinus` lines and does not establish a held-button trial, firmware versions or the trainer's power state. The remaining shift-button checks can be run with the procedure below.
+The first trace establishes physical dual-controller input and Bluetooth power-cycle recovery. The later M3 test verified right + and held-button behavior. A dedicated left − test and firmware versions remain pending.
 
 1. Quit Zwift and other apps using the controllers. Switch off the trainer. From the repository root build the diagnostic:
 
@@ -49,7 +49,9 @@ Follow-up runs identified type `0x00` at stream offset 32 after app capabilities
 
 ## M3 — Shift from the right Click V2
 
-The automated test sent synthetic BLE reports through the production router and received the expected up and down records over local TCP. The physical right-controller test remains pending.
+The user confirmed that physical right `+` and `B` each changed the displayed gear by one in the expected direction. A multi-second hold yielded one shift, and `A` had no gear effect. The right BLE link briefly dropped, then returned to `ready` after the user pressed a button. The terminal showed no OpenBikeControl disconnect during that interval and later showed new right-button events. The trace does not identify the cause of the BLE drop or the trainer's pairing state.
+
+The automated test sent synthetic BLE reports through the production router and received the expected up and down records over local TCP. The bridge only connects to identified Click V2 controllers and sends OpenBikeControl button states. The separate trainer-control observation remains to be recorded.
 
 1. Stop the synthetic diagnostic and any other app connected to the Click V2. Build and start the bridge:
 
