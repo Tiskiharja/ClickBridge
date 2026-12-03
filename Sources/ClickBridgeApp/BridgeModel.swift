@@ -1,0 +1,230 @@
+import ClickBridgeCore
+import Combine
+import Foundation
+
+enum BridgeMode: String, CaseIterable, Identifiable {
+    case rightOnly
+    case leftRestart
+    case leftManual
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .rightOnly: "Right only"
+        case .leftRestart: "Both with left restart"
+        case .leftManual: "Both with prior activation"
+        }
+    }
+
+    var leftMode: ClickLeftMode? {
+        switch self {
+        case .rightOnly: nil
+        case .leftRestart: .scheduledRestart
+        case .leftManual: .manualActivation
+        }
+    }
+}
+
+struct BridgeLogEntry: Identifiable {
+    let id = UUID()
+    let time = Date()
+    let message: String
+}
+
+@MainActor
+final class BridgeModel: ObservableObject {
+    @Published var mode: BridgeMode {
+        didSet { defaults.set(mode.rawValue, forKey: "bridgeMode") }
+    }
+
+    @Published private(set) var running = false
+    @Published private(set) var controllersEnabled = false
+    @Published private(set) var availability: ClickBluetooth.Availability = .unknown
+    @Published private(set) var sides: [ClickSide: ClickConnectionState] = [:]
+    @Published private(set) var clientCount = 0
+    @Published private(set) var networkStatus = "Stopped"
+    @Published private(set) var lastButton: String?
+    @Published private(set) var lastRestart: Date?
+    @Published private(set) var restartDeadline: ContinuousClock.Instant?
+    @Published private(set) var log: [BridgeLogEntry] = []
+    @Published private(set) var testingShift = false
+    @Published var exportingLog = false
+
+    private let defaults: UserDefaults
+    private var server: OpenBikeControlServer?
+    private var bluetoothPower: ClickBluetoothPowerObserver?
+    private var release: DispatchWorkItem?
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        mode = defaults.string(forKey: "bridgeMode").flatMap(BridgeMode.init(rawValue:)) ?? .rightOnly
+    }
+
+    var logText: String {
+        log.map { "\($0.time.formatted(.iso8601)) \($0.message)" }.joined(separator: "\n") + "\n"
+    }
+
+    func start() {
+        guard server == nil else { return }
+        let key = "openBikeControlDeviceID"
+        let saved = defaults.string(forKey: key).flatMap(UUID.init(uuidString:))
+        let id = saved ?? UUID()
+        if saved == nil { defaults.set(id.uuidString, forKey: key) }
+
+        let server = OpenBikeControlServer(id: id) { [weak self] event in self?.receive(event) }
+        do {
+            try server.start()
+            self.server = server
+            running = true
+            networkStatus = "Starting"
+            record("Bridge started in \(mode.title.lowercased()) mode")
+            connectControllers()
+        } catch {
+            networkStatus = "Could not start"
+            record("OpenBikeControl listener could not start")
+        }
+    }
+
+    func stop() {
+        guard let server else { return }
+        release?.cancel()
+        release = nil
+        testingShift = false
+        disconnectControllers()
+        server.stop()
+        self.server = nil
+        running = false
+        clientCount = 0
+        networkStatus = "Stopped"
+        record("Bridge stopped")
+    }
+
+    func connectControllers() {
+        guard let server, bluetoothPower == nil else { return }
+        let enabledSides: Set<ClickSide> = mode.leftMode == nil ? [.right] : [.right, .left]
+        let bluetooth = ClickBluetooth(sides: enabledSides, leftMode: mode.leftMode ?? .standard,
+                                      onAvailability: { [weak self] availability in
+            self?.availability = availability
+            self?.record("Bluetooth \(availability.rawValue)")
+        }, onState: { [weak self] side, state in
+            self?.receive(state, from: side)
+        }, onEvent: { [weak self, weak server] event in
+            self?.receive(event)
+            server?.routeShift(event)
+        })
+        let observer = ClickBluetoothPowerObserver(bluetooth: bluetooth)
+        bluetoothPower = observer
+        controllersEnabled = true
+        observer.start()
+        record("Scanning for controllers")
+    }
+
+    func disconnectControllers() {
+        guard let bluetoothPower else { return }
+        bluetoothPower.stop()
+        self.bluetoothPower = nil
+        controllersEnabled = false
+        availability = .unknown
+        sides.removeAll()
+        restartDeadline = nil
+        record("Controllers disconnected")
+    }
+
+    func resetControllers() {
+        disconnectControllers()
+        connectControllers()
+    }
+
+    func testShift(_ shift: OpenBikeControlShift) {
+        guard let server, !testingShift else { return }
+        guard server.button(shift, pressed: true) > 0 else {
+            record("No connected app accepted the test shift")
+            return
+        }
+        testingShift = true
+        record(shift == .up ? "Test shift up sent" : "Test shift down sent")
+        let work = DispatchWorkItem { [weak self, weak server] in
+            guard let self, let server, self.server === server else { return }
+            server.button(shift, pressed: false)
+            self.testingShift = false
+            self.release = nil
+        }
+        release = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(100), execute: work)
+    }
+
+    func record(_ message: String) {
+        log.append(BridgeLogEntry(message: message))
+        if log.count > 150 { log.removeFirst(log.count - 150) }
+    }
+
+    private func receive(_ state: ClickConnectionState, from side: ClickSide) {
+        sides[side] = state
+        record("\(side.rawValue.capitalized) \(state.displayName)")
+        guard side == .left, mode == .leftRestart else { return }
+        switch state {
+        case .awaitingInput:
+            restartDeadline = ContinuousClock.now.advanced(by: ClickLeftMode.restartInterval)
+        case .ready:
+            break
+        default:
+            restartDeadline = nil
+            if state == .restarting { lastRestart = Date() }
+        }
+    }
+
+    private func receive(_ event: ClickEvent) {
+        let button: String
+        switch event.button {
+        case .rightPlus: button = "+"
+        case .leftMinus: button = "−"
+        default: button = String(describing: event.button).uppercased()
+        }
+        let label = "\(event.side.rawValue.capitalized) \(button)"
+        if event.phase == .press { lastButton = label }
+        record("\(label) \(event.phase.rawValue)")
+    }
+
+    private func receive(_ event: OpenBikeControlServer.Event) {
+        switch event {
+        case .listening:
+            networkStatus = "Waiting for MyWhoosh"
+            record("OpenBikeControl listener ready")
+        case .advertising:
+            record("OpenBikeControl Bonjour service advertised")
+        case .advertisementRemoved:
+            record("OpenBikeControl Bonjour service removed")
+        case let .clients(count):
+            clientCount = count
+            networkStatus = count > 0 ? "Client connected" : "Waiting for MyWhoosh"
+            record("OpenBikeControl clients connected: \(count)")
+        case .capabilitiesUpdated:
+            record("OpenBikeControl app capabilities received")
+        case let .invalidMessage(error):
+            record("OpenBikeControl rejected a message (\(error))")
+        case .waiting:
+            networkStatus = "Waiting for network"
+        case .failed:
+            stop()
+            networkStatus = "Listener failed"
+            record("OpenBikeControl listener failed")
+        }
+    }
+}
+
+extension ClickConnectionState {
+    var displayName: String {
+        switch self {
+        case .disconnected: "Disconnected"
+        case .discovered: "Found"
+        case .connecting: "Connecting"
+        case .handshaking: "Handshaking"
+        case .awaitingInput: "Waiting for button"
+        case .ready: "Ready"
+        case .restarting: "Restarting"
+        case .reconnecting: "Reconnecting"
+        case let .error(reason): "Error (\(reason.rawValue))"
+        }
+    }
+}

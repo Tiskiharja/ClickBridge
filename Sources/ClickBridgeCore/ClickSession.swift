@@ -4,6 +4,8 @@ public enum ClickLeftMode: Sendable {
     case standard
     case scheduledRestart
     case manualActivation
+
+    public static let restartInterval: Duration = .seconds(50)
 }
 
 public enum ClickConnectionState: Equatable, Sendable {
@@ -109,7 +111,7 @@ final class ClickSession {
         case .standard:
             break
         case .scheduledRestart:
-            cancelTimer = clock.schedule(after: .seconds(50)) { [weak self] in self?.restart() }
+            cancelTimer = clock.schedule(after: ClickLeftMode.restartInterval) { [weak self] in self?.restart() }
         case .manualActivation:
             write(Self.activate)
         }

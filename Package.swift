@@ -2,27 +2,32 @@
 import Foundation
 import PackageDescription
 
-let diagnosticInfoPlist = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-    .appendingPathComponent("Sources/ClickBridgeCLI/Info.plist").path
+func bridgeExecutable(_ target: String) -> Target {
+    let plist = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        .appendingPathComponent("Sources/\(target)/Info.plist").path
+    return .executableTarget(
+        name: target,
+        dependencies: ["ClickBridgeCore"],
+        exclude: ["Info.plist"],
+        linkerSettings: [
+            .unsafeFlags(["-Xlinker", "-sectcreate", "-Xlinker", "__TEXT",
+                          "-Xlinker", "__info_plist", "-Xlinker", plist])
+        ]
+    )
+}
 
 let package = Package(
     name: "ClickBridge",
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "ClickBridgeCore", targets: ["ClickBridgeCore"]),
-        .executable(name: "clickbridge-diagnostic", targets: ["ClickBridgeCLI"])
+        .executable(name: "clickbridge-diagnostic", targets: ["ClickBridgeCLI"]),
+        .executable(name: "clickbridge-app", targets: ["ClickBridgeApp"])
     ],
     targets: [
         .target(name: "ClickBridgeCore"),
-        .executableTarget(
-            name: "ClickBridgeCLI",
-            dependencies: ["ClickBridgeCore"],
-            exclude: ["Info.plist"],
-            linkerSettings: [
-                .unsafeFlags(["-Xlinker", "-sectcreate", "-Xlinker", "__TEXT",
-                              "-Xlinker", "__info_plist", "-Xlinker", diagnosticInfoPlist])
-            ]
-        ),
+        bridgeExecutable("ClickBridgeCLI"),
+        bridgeExecutable("ClickBridgeApp"),
         .testTarget(name: "ClickBridgeCoreTests", dependencies: ["ClickBridgeCore"])
     ]
 )

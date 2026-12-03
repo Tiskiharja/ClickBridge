@@ -41,7 +41,7 @@ Pinned upstream source evidence is in [docs/RESEARCH.md](docs/RESEARCH.md).
 - [ ] M4.3 Validate both sides with actual hardware over 60 min: left restart auto-recovers, right and MyWhoosh stay connected, no spurious shifts, no daily activation in restart mode. Measure downtime and latency; proposed targets ~2 s restart interruption and <100 ms normal button-to-message (not guaranteed). If firmware is incompatible, document evidence and provide right-only fallback and record the right-only result. The short trial showed two left BLE recoveries and confirmed left input after the first cycle. See [HARDWARE_TESTING.md](docs/HARDWARE_TESTING.md).
 
 ## M5 — Minimal UI and diagnostics
-- [ ] M5.1 SwiftUI compact window/menu bar: Bluetooth and per-side readiness, MyWhoosh status, mode, last button/restart, countdown and bounded diagnostic log. Start/stop, scan, connect/disconnect, gear tests, reset, log export. Persist options with UserDefaults. Do not display unconfirmed actual gear.
+- [ ] M5.1 SwiftUI compact window/menu bar: Bluetooth and per-side readiness, MyWhoosh status, mode, last button/restart, countdown and bounded diagnostic log. Start/stop, scan, connect/disconnect, gear tests, reset, log export. Persist options with UserDefaults. Do not display unconfirmed actual gear. The app builds, and headless checks passed. Interactive verification is pending.
 - [ ] M5.2 Structured sanitized logs, optional raw hex, permission descriptions, backoff and cleanup. Handle Bluetooth off/on, network reconnect, sleep/wake, and shutdown. Tests for duplicates and stale events.
 
 ## M6 — Packaging and release

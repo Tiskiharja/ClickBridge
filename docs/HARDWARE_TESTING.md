@@ -88,6 +88,15 @@ The first left input report arrived 5.79 seconds after the new handshake. Input 
 5. Record the timestamped left states and which shifts worked during and after the interruption. The interval from `restarting` to `awaitingInput` captures the reboot and BLE setup. Record the additional interval to `ready` separately. If the diagnostic reports `restartTimedOut`, record that as a host reconnect after timeout. If the left stays unavailable, stop the trial and use `--bridge` for right-only operation.
 6. If the initial cycles pass, repeat through a 60-minute ride. Record whether the left resumed after each restart, whether MyWhoosh or the right controller disconnected, any unexpected shifts, and how the trainer was paired. Use `--bridge --left-manual` only for a separate trial after prior manual activation in Zwift.
 
+## M5 — macOS control window
+
+The development executable builds with Command Line Tools. The window and menu-bar interaction remain to be tested on screen.
+
+1. Stop the diagnostic CLI before starting the app so both instances do not try to connect to the controllers. After the native build, run `.build/debug/clickbridge-app`.
+2. Check that the **Right only** mode initially appears on a fresh install. Click **Start Bridge**, allow Bluetooth and local network access if prompted, wake the controller and pair ClickBridge in MyWhoosh. Verify that the device and network labels reflect readiness and connection.
+3. Test **Test Up**, **Test Down**, **Disconnect Controllers**, and **Scan & Connect**. The controller controls should leave the MyWhoosh connection active. To change mode, stop the bridge first. In the scheduled restart mode, check the countdown and last reset request during a left restart.
+4. Use **Export Log** and verify that the file contains only status and button events, with no controller identifiers or packet payloads. Stop the bridge from the menu bar, then quit the app.
+
 ## Offline verification
 
 The shared fixture tables can also run without an XCTest installation:

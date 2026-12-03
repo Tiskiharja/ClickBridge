@@ -77,3 +77,7 @@ Use the left reset byte and 50-second post-handshake delay from pinned TrainerHU
 ## D020 — Keep experimental left modes explicit
 
 Keep the verified right-only bridge as the default. Scheduled left restart and manual prior activation each require a CLI flag. The manual mode writes TrainerHUD's pinned command after the left handshake. macOS workspace sleep and wake notifications stop and rebuild Bluetooth sessions while leaving the TCP listener running. When right B and left minus overlap, each client tracks both sources and releases the shared Shift Down state only after the remaining source releases.
+
+## D021 — Build the control window with the Command Line Tools
+
+The current SDK's SwiftUI `@State` macro requires the SwiftUIMacros plug-in missing from Command Line Tools. Keep transient export state in the existing Combine model and bind the SwiftUI exporter to it. Both the app and diagnostic use the package's embedded permission descriptions. The app uses the production Bluetooth and OpenBikeControl sessions and keeps right-only mode as the first-run selection.

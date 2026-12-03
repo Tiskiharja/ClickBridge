@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>org.clickbridge.app</string>
+    <key>CFBundleName</key>
+    <string>ClickBridge</string>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>ClickBridge uses Bluetooth to read buttons from your Zwift Click V2 controllers.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>ClickBridge uses Bonjour so MyWhoosh can discover its shifting service on this Mac.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_openbikecontrol._tcp</string>
+    </array>
+</dict>
+</plist>
