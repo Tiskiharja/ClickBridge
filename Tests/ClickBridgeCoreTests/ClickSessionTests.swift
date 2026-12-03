@@ -37,9 +37,10 @@ final class SessionFixture {
     var events: [ClickEvent] = []
     var states: [ClickConnectionState] = []
     let side: ClickSide
+    let leftMode: ClickLeftMode
     var onEvent: (ClickEvent) -> Void = { _ in }
 
-    lazy var session = ClickSession(side: side, clock: clock,
+    lazy var session = ClickSession(side: side, leftMode: leftMode, clock: clock,
                                    write: { [weak self] in self?.writes.append($0) },
                                    onState: { [weak self] in self?.states.append($0) },
                                    onEvent: { [weak self] event in
@@ -47,7 +48,10 @@ final class SessionFixture {
         self?.onEvent(event)
     })
 
-    init(side: ClickSide = .right) { self.side = side }
+    init(side: ClickSide = .right, leftMode: ClickLeftMode = .standard) {
+        self.side = side
+        self.leftMode = leftMode
+    }
 
     func handshake() {
         session.connected()
@@ -120,6 +124,47 @@ enum ClickSessionFixtures {
         left.handshake()
         left.buttons(.leftMinus)
         check(left.events.count == 2, "reconnect does not replay a held press")
+
+        let restarting = SessionFixture(side: .left, leftMode: .scheduledRestart)
+        let independent = SessionFixture(leftMode: .scheduledRestart)
+        restarting.handshake()
+        independent.handshake()
+        restarting.buttons()
+        restarting.buttons(.leftMinus)
+        independent.buttons()
+        restarting.clock.advance(by: .seconds(49))
+        check(restarting.writes.count == 1, "wait 50 seconds from handshake before requesting reset")
+        restarting.clock.advance(by: .seconds(1))
+        check(restarting.writes.last == Data([0x18]) && restarting.session.state == .restarting,
+              "write left reset and wait for peripheral disconnect")
+        check(restarting.events.last?.phase == .release, "clear held button on restart")
+        restarting.buttons(.leftMinus)
+        check(restarting.events.count == 2, "ignore input during restart")
+        independent.clock.advance(by: .seconds(55))
+        independent.buttons(.rightPlus)
+        check(independent.session.state == .ready && independent.writes.count == 1 &&
+              independent.events.map(\.button) == [.rightPlus], "right session stays active during left restart")
+
+        restarting.session.disconnected()
+        restarting.session.connecting(retry: true)
+        restarting.handshake()
+        restarting.buttons(.leftMinus)
+        restarting.clock.advance(by: .seconds(5))
+        check(restarting.session.state == .ready && restarting.events.count == 2,
+              "cancel reboot watchdog on disconnect and suppress held baseline on reconnect")
+        restarting.clock.advance(by: .seconds(45))
+        check(restarting.writes.filter { $0 == Data([0x18]) }.count == 2,
+              "schedule the next restart from the new handshake")
+        restarting.clock.advance(by: .seconds(5))
+        check(restarting.session.state == .error(.restartTimedOut), "report a reset without a subsequent disconnect")
+
+        let cancelled = SessionFixture(side: .left, leftMode: .scheduledRestart)
+        cancelled.handshake()
+        cancelled.clock.advance(by: .seconds(49))
+        cancelled.session.disconnected()
+        cancelled.clock.advance(by: .seconds(90))
+        check(cancelled.session.state == .disconnected && cancelled.writes.count == 1,
+              "cancel a scheduled reset on disconnect or shutdown")
 
         let encrypted = SessionFixture()
         encrypted.session.connected()

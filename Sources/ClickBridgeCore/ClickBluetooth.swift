@@ -31,6 +31,7 @@ public final class ClickBluetooth: NSObject, CBCentralManagerDelegate {
 
     private let clock = MainQueueClickClock()
     private let sides: Set<ClickSide>
+    private let leftMode: ClickLeftMode
     private let onAvailability: (Availability) -> Void
     private let onState: (ClickSide, ClickConnectionState) -> Void
     private let onEvent: (ClickEvent) -> Void
@@ -38,11 +39,12 @@ public final class ClickBluetooth: NSObject, CBCentralManagerDelegate {
     private var central: CBCentralManager?
     private var links: [ClickSide: ClickLink] = [:]
 
-    public init(sides: Set<ClickSide> = Set(ClickSide.allCases),
+    public init(sides: Set<ClickSide> = Set(ClickSide.allCases), leftMode: ClickLeftMode = .standard,
                 onAvailability: @escaping (Availability) -> Void,
                 onState: @escaping (ClickSide, ClickConnectionState) -> Void,
                 onEvent: @escaping (ClickEvent) -> Void) {
         self.sides = sides
+        self.leftMode = leftMode
         self.onAvailability = onAvailability
         self.onState = onState
         self.onEvent = onEvent
@@ -91,7 +93,7 @@ public final class ClickBluetooth: NSObject, CBCentralManagerDelegate {
               let side = ClickSide(manufacturerData: data), sides.contains(side), links[side] == nil,
               link(for: peripheral) == nil else { return }
 
-        let link = ClickLink(side: side, peripheral: peripheral, clock: clock, onState: { [weak self] state in
+        let link = ClickLink(side: side, peripheral: peripheral, leftMode: leftMode, clock: clock, onState: { [weak self] state in
             let active = self?.links[side]
             self?.onState(side, state)
             if case .error = state, let self, let active, self.links[side] === active,
@@ -181,6 +183,7 @@ public final class ClickBluetooth: NSObject, CBCentralManagerDelegate {
 private final class ClickLink: NSObject, CBPeripheralDelegate {
     let side: ClickSide
     let peripheral: CBPeripheral
+    private let leftMode: ClickLeftMode
     private let clock: ClickClock
     private let onState: (ClickConnectionState) -> Void
     private let onEvent: (ClickEvent) -> Void
@@ -193,17 +196,18 @@ private final class ClickLink: NSObject, CBPeripheralDelegate {
     var cancelReconnect: (() -> Void)?
     var retryDelay = 1
 
-    lazy var session = ClickSession(side: side, clock: clock,
+    lazy var session = ClickSession(side: side, leftMode: leftMode, clock: clock,
                                    write: { [weak self] in self?.write($0) },
                                    onState: { [weak self] state in
         if state == .ready { self?.retryDelay = 1 }
         self?.onState(state)
     }, onEvent: onEvent)
 
-    init(side: ClickSide, peripheral: CBPeripheral, clock: ClickClock,
+    init(side: ClickSide, peripheral: CBPeripheral, leftMode: ClickLeftMode, clock: ClickClock,
          onState: @escaping (ClickConnectionState) -> Void, onEvent: @escaping (ClickEvent) -> Void) {
         self.side = side
         self.peripheral = peripheral
+        self.leftMode = leftMode
         self.clock = clock
         self.onState = onState
         self.onEvent = onEvent

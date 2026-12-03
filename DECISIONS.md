@@ -69,3 +69,7 @@ The next MyWhoosh trial sent `0x00` as the first byte on a new connection. Remov
 ## D018 — Route right-controller edges through the verified network service
 
 The bridge mode connects to the right Click V2 and routes right + and B press and release edges to Shift Up and Shift Down. The Bluetooth session handles duplicates, held-button baselines and teardown releases. The OpenBikeControl peer sends edges only to currently connected clients that support them and discards per-client press state on network disconnect. Keep synthetic network testing available independently. The simulated wire test exercises the same router and TCP listener as the bridge.
+
+## D019 — Schedule the pinned left reset and observe the resulting BLE drop
+
+Use the left reset byte and 50-second post-handshake delay from pinned TrainerHUD. Clear reported input and wait in restarting for the peripheral disconnect. A five-second local watchdog reports restart timeout before the transport falls back to cancelling the host BLE link. Right-side sessions and network peers remain independent. Successful re-handshake starts a fresh timer. Disconnect and shutdown cancel the old timer.

@@ -1,5 +1,10 @@
 import Foundation
 
+public enum ClickLeftMode: Sendable {
+    case standard
+    case scheduledRestart
+}
+
 public enum ClickConnectionState: Equatable, Sendable {
     case disconnected
     case discovered
@@ -20,6 +25,7 @@ public enum ClickConnectionError: String, Error, Sendable {
     case subscriptionFailed
     case writeFailed
     case handshakeTimedOut
+    case restartTimedOut
     case encryptedHandshake
     case lostControl
 }
@@ -43,13 +49,15 @@ final class ClickSession {
     enum Subscription: Hashable { case async, sync }
 
     private static let rideOn = Data("RideOn".utf8)
+    private static let reset = Data([0x18])
     private let side: ClickSide
+    private let leftMode: ClickLeftMode
     private let clock: ClickClock
     private let write: (Data) -> Void
     private let onState: (ClickConnectionState) -> Void
     private let onEvent: (ClickEvent) -> Void
     private var subscriptions: Set<Subscription> = []
-    private var stopTimeout: (() -> Void)?
+    private var cancelTimer: (() -> Void)?
     private var attempts = 0
     private var observed: Set<ClickButton>?
     private var reported: Set<ClickButton> = []
@@ -60,16 +68,18 @@ final class ClickSession {
         }
     }
 
-    init(side: ClickSide, clock: ClickClock, write: @escaping (Data) -> Void,
+    init(side: ClickSide, leftMode: ClickLeftMode = .standard, clock: ClickClock,
+         write: @escaping (Data) -> Void,
          onState: @escaping (ClickConnectionState) -> Void, onEvent: @escaping (ClickEvent) -> Void) {
         self.side = side
+        self.leftMode = leftMode
         self.clock = clock
         self.write = write
         self.onState = onState
         self.onEvent = onEvent
     }
 
-    deinit { stopTimeout?() }
+    deinit { cancelTimer?() }
 
     func discovered() { state = .discovered }
 
@@ -89,9 +99,11 @@ final class ClickSession {
             fail(.encryptedHandshake)
             return
         }
-        stopTimeout?()
-        stopTimeout = nil
+        cancelTimer?()
+        cancelTimer = nil
         state = .awaitingInput
+        guard side == .left, leftMode == .scheduledRestart, state == .awaitingInput else { return }
+        cancelTimer = clock.schedule(after: .seconds(50)) { [weak self] in self?.restart() }
     }
 
     func receivedAsync(_ data: Data) {
@@ -127,9 +139,22 @@ final class ClickSession {
         state = .disconnected
     }
 
+    private func restart() {
+        guard state == .awaitingInput || state == .ready else { return }
+        state = .restarting
+        clearConnection()
+        guard state == .restarting else { return }
+
+        cancelTimer = clock.schedule(after: .seconds(5)) { [weak self] in
+            guard let self, self.state == .restarting else { return }
+            self.fail(.restartTimedOut)
+        }
+        write(Self.reset)
+    }
+
     private func sendRideOn() {
         attempts += 1
-        stopTimeout = clock.schedule(after: .seconds(5)) { [weak self] in
+        cancelTimer = clock.schedule(after: .seconds(5)) { [weak self] in
             guard let self, self.state == .handshaking else { return }
             if self.attempts < 3 {
                 self.sendRideOn()
@@ -141,8 +166,8 @@ final class ClickSession {
     }
 
     private func clearConnection() {
-        stopTimeout?()
-        stopTimeout = nil
+        cancelTimer?()
+        cancelTimer = nil
         attempts = 0
         subscriptions.removeAll()
         observed = nil
