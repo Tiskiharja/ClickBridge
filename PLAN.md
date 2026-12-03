@@ -27,7 +27,7 @@ Pinned upstream source evidence is in [docs/RESEARCH.md](docs/RESEARCH.md).
 - [ ] M1.3 Confirm upstream-equivalent packet decoding in tests and manual hardware diagnostics. Verify zero phantom inputs and zero trainer connections. Digital fixtures, physical input on both sides, right B, and Bluetooth power-cycle recovery passed. Dedicated right +, left −, and held-button observations are pending. See [HARDWARE_TESTING.md](docs/HARDWARE_TESTING.md).
 
 ## M2 — OpenBikeControl independently of BLE
-- [ ] M2.1 Read actual protocol spec and implement framing, parsing, capability negotiation, identity, button actions, TCP lifecycle and required Bonjour registration. Handle fragmented/coalesced TCP reads. Restrict exposure as far as discovery allows. No public internet forwarding.
+- [x] M2.1 Read actual protocol spec and implement framing, parsing, capability negotiation, identity, button actions, TCP lifecycle and required Bonjour registration. Handle fragmented/coalesced TCP reads. Restrict exposure as far as discovery allows. No public internet forwarding.
 - [ ] M2.2 Provide synthetic up/down input via CLI or on-screen controls; create mock client and end-to-end message tests. Test invalid frames, unsupported actions, reconnect cleanup, press/release, disconnect.
 - [ ] M2.3 On actual Mac, use `dns-sd` with service type verified from spec. Confirm MyWhoosh discovers/connects and synthetic actions change displayed gear. Do not mark this done based on a mock client alone.
 

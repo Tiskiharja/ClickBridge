@@ -49,3 +49,7 @@ Scan the two service advertisements from pinned TrainerHUD and establish a link 
 ## D013 — OpenBikeControl TCP record boundaries
 
 Implement the MIT-licensed OpenBikeControl specification at `2cfc96d95d0c9e3e893963652176728504d81d4b`. Emit a single ID/state pair per button record, as its TCP mock does. This preserves the published wire format. A client reading multiple pairs cannot infer general message boundaries without additional framing, so verify acceptance with MyWhoosh. The bridge only receives app-info and haptic messages. Decode their bounded lengths across reads, and close on an unknown type or an invalid frame because the stream has no resynchronization marker. Negotiate clicks per client. An absent capability list or an empty list allows both shift actions.
+
+## D014 — Bonjour discovery with same-Mac TCP sessions
+
+Advertise the ClickBridge service through Network.framework on the local Bonjour domain. Accept a TCP peer only on a loopback path or when the connection's local and remote addresses match. The loopback diagnostic instead binds to IPv4 loopback and skips Bonjour. Limit concurrent connections and pending writes, discard capability and pressed state at disconnect, and send an initial status plus periodic status every 45 seconds. The production diagnostic stores a random installation ID for a stable TXT identity. Local smoke tests exercise exact bytes and capability behavior without printing device IDs or endpoints.
