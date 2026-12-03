@@ -24,7 +24,7 @@ Pinned upstream source evidence is in [docs/RESEARCH.md](docs/RESEARCH.md).
 ## M1 — Bluetooth subsystem
 - [x] M1.1 Extract/adapt permitted TrainerHUD code; independently identify/discover/connect each side, handshake, subscribe, decode. Maintain per-controller states: disconnected, discovered, connecting, handshaking, awaiting input, ready, restarting, reconnecting, error. Ready requires a valid input notification. M4 owns the restart transition.
 - [x] M1.2 Implement normalized events (side, physical button, press/release, monotonic timestamp). Use diagnostic CLI/logs; no trainer or network dependency. Mock transport and clock. Reuse licensed fixtures; test malformed/duplicate packets, simultaneous buttons, press/release, disconnect cleanup, side identity.
-- [ ] M1.3 Confirm upstream-equivalent packet decoding in tests and manual hardware diagnostics. Verify zero phantom inputs and zero trainer connections. The digital fixture checks passed. Physical validation for both sides is pending. See [HARDWARE_TESTING.md](docs/HARDWARE_TESTING.md).
+- [ ] M1.3 Confirm upstream-equivalent packet decoding in tests and manual hardware diagnostics. Verify zero phantom inputs and zero trainer connections. Digital fixtures, physical input on both sides, right B, and Bluetooth power-cycle recovery passed. Dedicated right +, left −, and held-button observations are pending. See [HARDWARE_TESTING.md](docs/HARDWARE_TESTING.md).
 
 ## M2 — OpenBikeControl independently of BLE
 - [ ] M2.1 Read actual protocol spec and implement framing, parsing, capability negotiation, identity, button actions, TCP lifecycle and required Bonjour registration. Handle fragmented/coalesced TCP reads. Restrict exposure as far as discovery allows. No public internet forwarding.

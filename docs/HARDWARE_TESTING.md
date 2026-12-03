@@ -2,7 +2,9 @@
 
 ## M1 — Click V2 Bluetooth diagnostics
 
-Physical results are pending for both controllers. The standalone fixtures cover digital decoding, connection state transitions, and simulated button events. Use this procedure to verify the CoreBluetooth path on the Mac with the controllers.
+The user ran the diagnostic with both controllers and supplied the terminal output. Both sides progressed through discovery, connection, handshake and readiness. Before the Bluetooth power cycle, the right sent paired presses and releases for `a`, `z`, `y` and `b`, and the left sent paired presses and releases for all four D-pad directions. Both sides rediscovered and returned to ready after Bluetooth was restored. The left reported two D-pad taps and the right reported `a` and `b` again. The supplied trace showed no unmatched releases or repeated presses without releases. Control-C disconnected both sides.
+
+The trace establishes physical dual-controller input and Bluetooth power-cycle recovery. It contains no `rightPlus` or `leftMinus` lines and does not establish a held-button trial, firmware versions or the trainer's power state. The remaining shift-button checks can be run with the procedure below.
 
 1. Quit Zwift and other apps using the controllers. Switch off the trainer. From the repository root build the diagnostic:
 
