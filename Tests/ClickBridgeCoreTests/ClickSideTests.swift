@@ -33,6 +33,13 @@ private enum ClickSideTests {
         }
         guard failures.isEmpty else { exit(1) }
         print("Passed \(cases.count) advertisement cases")
+        for (name, bytes, expected) in ClickNotificationFixtures.cases {
+            guard ClickNotificationFixtures.decode(bytes) == expected else {
+                print("FAIL: \(name)")
+                exit(1)
+            }
+        }
+        print("Passed \(ClickNotificationFixtures.cases.count) notification cases")
     }
 }
 #else

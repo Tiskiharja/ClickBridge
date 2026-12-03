@@ -33,3 +33,7 @@ The exact TrainerHUD SwiftPM app build failed in this Command Line Tools environ
 Use Swift tools 5.9, a macOS 14 deployment target, a dependency-free core library and XCTest. The first core type uses the pinned TrainerHUD manufacturer and product bytes. Its tests use short synthetic advertisements covering each side, unknown vendors and products, truncated data and a nonzero data slice offset.
 
 The local Command Line Tools compile the library but lack XCTest. Keep the XCTest target for full Xcode and run its shared fixture table locally through a standalone entry point.
+
+## D010 — Validate complete digital notifications
+
+Use the pinned TrainerHUD digital masks for Click V2. The bridge requires an explicit 32-bit bitmap and validates the whole top-level protobuf envelope before accepting it. It skips unrelated fields, including the Ride analog payloads, and rejects truncated or overflowing data so a damaged notification cannot synthesize a press or release.

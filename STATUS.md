@@ -1,5 +1,6 @@
 # Current status
 
 - M0.1–M0.3 acceptance is reflected in PLAN.md. The pinned TrainerHUD headless self-test passed all 24 checks. The upstream UI build and physical checks remain pending. See [RESEARCH.md](docs/RESEARCH.md).
-- M0.3 and M1.1 identification checkpoint. The macOS 14 Swift package built using native SwiftPM with the module cache under .build. All seven manufacturer-data fixtures passed through the standalone harness. Default SwiftPM previously failed to initialize XCBuild, and the local Command Line Tools lack XCTest.
-- Git staging succeeded after the permissions update. Next for M1.1, implement the controller notification decoder and check it against the pinned fixtures before adding the handshake and transport.
+- Recovered package and advertisement checkpoint at `ac03e18`. Git staging and commit writes succeeded. The macOS 14 package built with native SwiftPM.
+- M1.1 partial. The standalone harness passed seven advertisement and 13 notification cases, including TrainerHUD digital vectors and malformed frames. Native `swift test` compiled the core and stopped at missing XCTest in Command Line Tools.
+- Next implement the per-side handshake and event lifecycle with a fake transport and clock, then attach CoreBluetooth and expose the diagnostic CLI.

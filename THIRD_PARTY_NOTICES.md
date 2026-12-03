@@ -1,11 +1,11 @@
 # Third-party notices
 
-ClickBridge's manufacturer-data identification is adapted from TrainerHUD's
-`ZwiftDeviceType.from(manufacturerData:)` and `ZwiftUUID.companyID`.
+ClickBridge adapts TrainerHUD's manufacturer-data identification and active-low
+digital button masks. The notification fixtures use its digital self-test vectors.
 
 - Upstream [TrainerHUD](https://github.com/hugoBourretDesmarais/TrainerHUD)
 - Revision `fd57f0eb1dd2e15a734e0e976ff6eb7fcb7e3df0`
-- File `Sources/TrainerHUD/Zwift/ZwiftProtocol.swift`
+- Sources `Sources/TrainerHUD/Zwift/ZwiftProtocol.swift`, `Sources/TrainerHUD/Util/SelfTest.swift`
 
 MIT License
 
