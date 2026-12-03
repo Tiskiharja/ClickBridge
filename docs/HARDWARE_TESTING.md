@@ -4,7 +4,7 @@
 
 The user ran the diagnostic with both controllers and supplied the terminal output. Both sides progressed through discovery, connection, handshake and readiness. Before the Bluetooth power cycle, the right sent paired presses and releases for `a`, `z`, `y` and `b`, and the left sent paired presses and releases for all four D-pad directions. Both sides rediscovered and returned to ready after Bluetooth was restored. The left reported two D-pad taps and the right reported `a` and `b` again. The supplied trace showed no unmatched releases or repeated presses without releases. Control-C disconnected both sides.
 
-The first trace establishes physical dual-controller input and Bluetooth power-cycle recovery. The later M3 test verified right + and held-button behavior. A dedicated left − test and firmware versions remain pending.
+The first trace establishes physical dual-controller input and Bluetooth power-cycle recovery. The later M3 test verified right + and held-button behavior. The M4 short trial verified left − before and after restart. Firmware versions remain unknown.
 
 1. Quit Zwift and other apps using the controllers. Switch off the trainer. From the repository root build the diagnostic:
 
@@ -66,7 +66,14 @@ The automated test sent synthetic BLE reports through the production router and 
 
 ## M4 — Test both controllers with scheduled left restarts
 
-Start with two or three restart cycles before attempting the 60-minute ride. The mode is opt-in. The automated test covered the restart timer, left and right routing on the same TCP connection, held-button cleanup, and simulated sleep and wake. Physical restart behavior and latency remain pending.
+Start with two or three restart cycles before attempting the 60-minute ride. The mode is opt-in. The automated test covered the restart timer, left and right routing on the same TCP connection, held-button cleanup, and simulated sleep and wake. The user confirmed that both shift directions worked before and after the first left restart. The terminal showed two reset commands followed by automatic BLE reconnection and re-handshake. The right BLE and MyWhoosh TCP sessions remained connected until Control-C. Right events continued while the left was awaiting input after the first restart. A right press begun before the second restart released during that restart.
+
+| Cycle | Handshake to restart request | Restart request to BLE disconnect | Restart request to handshake | Restart request to input ready |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 52.50 s | 0.16 s | 3.90 s | 9.69 s |
+| 2 | 52.50 s | 0.18 s | 5.37 s | Trial stopped while awaiting input |
+
+The first left input report arrived 5.79 seconds after the new handshake. Input readiness depends on when a valid report arrives. The terminal trace does not measure button-to-message latency. The 60-minute ride and activation history remain pending.
 
 1. Quit the old ClickBridge process and any other app connected to the controllers. To test operation without manual activation, leave Zwift closed and note if the controllers were recently activated there.
 2. Build and start the dual-controller bridge:
