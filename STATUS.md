@@ -1,6 +1,6 @@
 # Current status
 
 - M0.1–M0.3 acceptance is reflected in PLAN.md. The pinned TrainerHUD headless self-test passed all 24 checks. The upstream UI build and physical checks remain pending. See [RESEARCH.md](docs/RESEARCH.md).
-- Recovered package and advertisement checkpoint at `ac03e18`. Git staging and commit writes succeeded. The macOS 14 package built with native SwiftPM.
-- M1.1 partial. The standalone harness passed seven advertisement and 13 notification cases, including TrainerHUD digital vectors and malformed frames. Native `swift test` compiled the core and stopped at missing XCTest in Command Line Tools.
-- Next implement the per-side handshake and event lifecycle with a fake transport and clock, then attach CoreBluetooth and expose the diagnostic CLI.
+- Recovered package checkpoint `ac03e18` verified Git staging and commit writes. Decoder checkpoint `042c425` passed seven advertisement and 13 notification cases.
+- M1.1/M1.2 partial. The standalone harness now also passes 13 fake-clock session checks for input readiness, handshake retries, duplicate notifications, simultaneous buttons, side isolation, cleanup and held buttons at reconnection. Native SwiftPM compiles the core, but Command Line Tools lack XCTest.
+- Next connect the session to CoreBluetooth and expose per-side state and event diagnostics through a CLI.

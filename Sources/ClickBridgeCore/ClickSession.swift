@@ -1,0 +1,160 @@
+import Foundation
+
+public enum ClickConnectionState: Equatable, Sendable {
+    case disconnected
+    case discovered
+    case connecting
+    case handshaking
+    case awaitingInput
+    case ready
+    case restarting
+    case reconnecting
+    case error(ClickConnectionError)
+}
+
+public enum ClickConnectionError: String, Error, Sendable {
+    case connectionFailed
+    case missingService
+    case missingCharacteristics
+    case subscriptionFailed
+    case writeFailed
+    case handshakeTimedOut
+    case encryptedHandshake
+    case lostControl
+}
+
+public struct ClickEvent: Equatable, Sendable {
+    public enum Phase: String, Sendable { case press, release }
+
+    public let side: ClickSide
+    public let button: ClickButton
+    public let phase: Phase
+    /// Elapsed monotonic time since the bridge clock was created.
+    public let timestamp: Duration
+}
+
+protocol ClickClock {
+    var now: Duration { get }
+    func schedule(after delay: Duration, _ action: @escaping () -> Void) -> () -> Void
+}
+
+final class ClickSession {
+    enum Subscription: Hashable { case async, sync }
+
+    private static let rideOn = Data("RideOn".utf8)
+    private let side: ClickSide
+    private let clock: ClickClock
+    private let write: (Data) -> Void
+    private let onState: (ClickConnectionState) -> Void
+    private let onEvent: (ClickEvent) -> Void
+    private var subscriptions: Set<Subscription> = []
+    private var stopTimeout: (() -> Void)?
+    private var attempts = 0
+    private var observed: Set<ClickButton>?
+    private var reported: Set<ClickButton> = []
+
+    private(set) var state: ClickConnectionState = .disconnected {
+        didSet {
+            if state != oldValue { onState(state) }
+        }
+    }
+
+    init(side: ClickSide, clock: ClickClock, write: @escaping (Data) -> Void,
+         onState: @escaping (ClickConnectionState) -> Void, onEvent: @escaping (ClickEvent) -> Void) {
+        self.side = side
+        self.clock = clock
+        self.write = write
+        self.onState = onState
+        self.onEvent = onEvent
+    }
+
+    deinit { stopTimeout?() }
+
+    func discovered() { state = .discovered }
+
+    func connecting(retry: Bool) { state = retry ? .reconnecting : .connecting }
+
+    func connected() { state = .handshaking }
+
+    func subscribed(_ stream: Subscription) {
+        guard state == .handshaking, subscriptions.insert(stream).inserted,
+              subscriptions.count == 2 else { return }
+        sendRideOn()
+    }
+
+    func receivedSync(_ data: Data) {
+        guard state == .handshaking, attempts > 0, data.starts(with: Self.rideOn) else { return }
+        if data.count > 8 {
+            fail(.encryptedHandshake)
+            return
+        }
+        stopTimeout?()
+        stopTimeout = nil
+        state = .awaitingInput
+    }
+
+    func receivedAsync(_ data: Data) {
+        guard state == .awaitingInput || state == .ready else { return }
+        if data.first == 0xFE {
+            fail(.lostControl)
+            return
+        }
+        guard let notification = ClickNotification(data) else { return }
+        let current = notification.pressed.filter { $0.side == side }
+        guard let previous = observed else {
+            observed = current
+            state = .ready
+            return
+        }
+
+        let releases = reported.subtracting(current)
+        let presses = current.subtracting(previous)
+        observed = current
+        reported.subtract(releases)
+        reported.formUnion(presses)
+        emit(releases, phase: .release)
+        emit(presses, phase: .press)
+    }
+
+    func fail(_ error: ClickConnectionError) {
+        clearConnection()
+        state = .error(error)
+    }
+
+    func disconnected() {
+        clearConnection()
+        state = .disconnected
+    }
+
+    private func sendRideOn() {
+        attempts += 1
+        stopTimeout = clock.schedule(after: .seconds(5)) { [weak self] in
+            guard let self, self.state == .handshaking else { return }
+            if self.attempts < 3 {
+                self.sendRideOn()
+            } else {
+                self.fail(.handshakeTimedOut)
+            }
+        }
+        write(Self.rideOn)
+    }
+
+    private func clearConnection() {
+        stopTimeout?()
+        stopTimeout = nil
+        attempts = 0
+        subscriptions.removeAll()
+        observed = nil
+        let releases = reported
+        reported.removeAll()
+        emit(releases, phase: .release)
+    }
+
+    private func emit(_ buttons: Set<ClickButton>, phase: ClickEvent.Phase) {
+        guard !buttons.isEmpty else { return }
+        let timestamp = clock.now
+        for button in ClickButton.allCases where buttons.contains(button) {
+            onEvent(ClickEvent(side: side, button: button, phase: phase, timestamp: timestamp))
+        }
+    }
+}

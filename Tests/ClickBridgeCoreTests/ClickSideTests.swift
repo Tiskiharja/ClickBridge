@@ -40,6 +40,15 @@ private enum ClickSideTests {
             }
         }
         print("Passed \(ClickNotificationFixtures.cases.count) notification cases")
+        var sessionChecks = 0
+        ClickSessionFixtures.run { passed, name in
+            guard passed else {
+                print("FAIL: \(name)")
+                exit(1)
+            }
+            sessionChecks += 1
+        }
+        print("Passed \(sessionChecks) session checks")
     }
 }
 #else

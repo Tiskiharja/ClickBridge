@@ -37,3 +37,7 @@ The local Command Line Tools compile the library but lack XCTest. Keep the XCTes
 ## D010 — Validate complete digital notifications
 
 Use the pinned TrainerHUD digital masks for Click V2. The bridge requires an explicit 32-bit bitmap and validates the whole top-level protobuf envelope before accepting it. It skips unrelated fields, including the Ride analog payloads, and rejects truncated or overflowing data so a damaged notification cannot synthesize a press or release.
+
+## D011 — Session readiness and button baseline
+
+A Click V2 link subscribes to both notification characteristics before sending RideOn. It stays in awaiting-input after the acknowledgement until it receives a valid digital report. The initial report establishes the held-button baseline, so a held button across a reconnect cannot cause a press. If the controller sends its first report on a button press, that press establishes the baseline and the next press is eligible. Emit releases only for previously reported presses and clear them on every teardown. Filter the shared digital bitmap by the physical side so a left-side relay never creates a duplicate right event. Report encrypted RideOn replies and lost-control messages as connection errors.

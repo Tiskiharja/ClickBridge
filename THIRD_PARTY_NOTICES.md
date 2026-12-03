@@ -1,11 +1,11 @@
 # Third-party notices
 
 ClickBridge adapts TrainerHUD's manufacturer-data identification and active-low
-digital button masks. The notification fixtures use its digital self-test vectors.
+digital button masks and RideOn handshake. The notification fixtures use its digital self-test vectors.
 
 - Upstream [TrainerHUD](https://github.com/hugoBourretDesmarais/TrainerHUD)
 - Revision `fd57f0eb1dd2e15a734e0e976ff6eb7fcb7e3df0`
-- Sources `Sources/TrainerHUD/Zwift/ZwiftProtocol.swift`, `Sources/TrainerHUD/Util/SelfTest.swift`
+- Sources `Sources/TrainerHUD/Zwift/ZwiftProtocol.swift`, `Sources/TrainerHUD/Util/SelfTest.swift`, `Sources/TrainerHUD/BLE/ControllerDevice.swift`
 
 MIT License
 
