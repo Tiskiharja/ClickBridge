@@ -49,6 +49,20 @@ private enum ClickSideTests {
             sessionChecks += 1
         }
         print("Passed \(sessionChecks) session checks")
+        var protocolChecks = 0
+        do {
+            try OpenBikeControlFixtures.run { passed, name in
+                guard passed else {
+                    print("FAIL: \(name)")
+                    exit(1)
+                }
+                protocolChecks += 1
+            }
+        } catch {
+            print("FAIL: \(error)")
+            exit(1)
+        }
+        print("Passed \(protocolChecks) OpenBikeControl protocol checks")
     }
 }
 #else

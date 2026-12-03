@@ -45,3 +45,7 @@ A Click V2 link subscribes to both notification characteristics before sending R
 ## D012 — Scope Bluetooth discovery and retries per side
 
 Scan the two service advertisements from pinned TrainerHUD and establish a link only when Click V2 manufacturer data identifies a side. Keep separate characteristic discovery, timers and sessions for each peripheral. Use a 20-second local setup timeout and retry ordinary disconnections after one to eight seconds with backoff. Stop automatic retries after loss of control or an encrypted handshake until the diagnostic is restarted or Bluetooth is cycled. The diagnostic embeds the macOS Bluetooth usage description and prints only availability, side, state and normalized events.
+
+## D013 — OpenBikeControl TCP record boundaries
+
+Implement the MIT-licensed OpenBikeControl specification at `2cfc96d95d0c9e3e893963652176728504d81d4b`. Emit a single ID/state pair per button record, as its TCP mock does. This preserves the published wire format. A client reading multiple pairs cannot infer general message boundaries without additional framing, so verify acceptance with MyWhoosh. The bridge only receives app-info and haptic messages. Decode their bounded lengths across reads, and close on an unknown type or an invalid frame because the stream has no resynchronization marker. Negotiate clicks per client. An absent capability list or an empty list allows both shift actions.
