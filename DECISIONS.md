@@ -1,0 +1,29 @@
+# Decision log
+
+## D001 — Minimal native bridge (proposed)
+Use Swift with separate BLE input and OpenBikeControl network layers; MyWhoosh owns trainer resistance. This avoids combining two full apps. Validate against current upstream documentation before finalizing.
+
+## D002 — Licensing boundary (proposed)
+Reuse TrainerHUD code only after verifying the license at the pinned revision; implement network behavior from licensed protocol sources. FreeBikeControl's reuse permission is not established, so do not copy code. Keep attribution and notices.
+
+## D003 — Restart strategy (proposed)
+Investigate the upstream left-side restart workaround; do not assume compatibility on brand-new hardware. Keep right-only fallback. No Zwift login automation or firmware modifications for MVP.
+
+## D004 — Recovery design
+Use AGENTS.md as workflow rules, PLAN.md as acceptance criteria, STATUS.md as durable checkpoint, and this file for rationale. Git and actual evidence prevail over stale notes. Record new decisions with rationale, alternatives and validation.
+
+## D005 — Branch research and source provenance
+
+The browser exposed both MIT license files, TrainerHUD's dependency-free manifest and build scripts, and the OpenBikeControl network specification. Local GitHub resolution failed, and the browser did not provide verified commit SHAs or the TrainerHUD BLE implementation. Keep the research as preliminary evidence. Implementation depends on inspecting pinned source.
+
+## D006 — Verify network record boundaries
+
+The mDNS specification's button-state record has variable length without a count field. Verify the pinned TCP examples and MyWhoosh behavior before committing to an output format. TCP read boundaries do not preserve message boundaries.
+
+## D007 — Pinned sibling sources and session behavior
+
+Verified clean sibling checkouts and license files at the revisions in the research notes. TrainerHUD confirms the left reset byte and 50-second schedule, and documents right-side relay through the left controller in source. Use independent sides, validate input before marking a session ready, and keep the reset timer and reconnect handling local to the left session. The pinned OpenBikeControl mock emits single-pair button records. Its trainer examples rely on TCP read sizes, so treat them as illustrative and verify MyWhoosh separately.
+
+## D008 — Run upstream parser self-test headlessly
+
+The exact TrainerHUD SwiftPM app build failed in this Command Line Tools environment. Native SwiftPM exposed a missing SwiftUIMacros plugin in the UI files. A temporary entry point invoking the unchanged SelfTest and parser sources exercises the upstream fixtures without starting Bluetooth or changing the checkout.
