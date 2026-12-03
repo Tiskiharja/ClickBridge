@@ -25,7 +25,8 @@ private struct AdvertisementCase {
 #if CLICKBRIDGE_STANDALONE_TESTS
 @main
 private enum ClickSideTests {
-    static func main() {
+    @MainActor
+    static func main() async {
         let cases = AdvertisementCase.cases
         let failures = cases.filter { $0.actual != $0.expected }
         for test in failures {
@@ -63,6 +64,13 @@ private enum ClickSideTests {
             exit(1)
         }
         print("Passed \(protocolChecks) OpenBikeControl protocol checks")
+        do {
+            try await RightControllerWireFixture.run()
+            print("Passed right controller wire test")
+        } catch {
+            print("FAIL: right controller wire test: \(error)")
+            exit(1)
+        }
     }
 }
 #else

@@ -65,3 +65,7 @@ The second MyWhoosh trial reported `0x00` at stream offset 32 after capabilities
 ## D017 — Handle a leading zero as well as a post-capability zero
 
 The next MyWhoosh trial sent `0x00` as the first byte on a new connection. Remove the app-info prerequisite from the boundary check in D016. The loopback test now verifies negotiation and shifting when zeros arrive on both sides of app-info. Unexpected message types still close the connection.
+
+## D018 — Route right-controller edges through the verified network service
+
+The bridge mode connects to the right Click V2 and routes right + and B press and release edges to Shift Up and Shift Down. The Bluetooth session handles duplicates, held-button baselines and teardown releases. The OpenBikeControl peer sends edges only to currently connected clients that support them and discards per-client press state on network disconnect. Keep synthetic network testing available independently. The simulated wire test exercises the same router and TCP listener as the bridge.

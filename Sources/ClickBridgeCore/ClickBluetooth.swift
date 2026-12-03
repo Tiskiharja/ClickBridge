@@ -30,6 +30,7 @@ public final class ClickBluetooth: NSObject, CBCentralManagerDelegate {
     }
 
     private let clock = MainQueueClickClock()
+    private let sides: Set<ClickSide>
     private let onAvailability: (Availability) -> Void
     private let onState: (ClickSide, ClickConnectionState) -> Void
     private let onEvent: (ClickEvent) -> Void
@@ -37,9 +38,11 @@ public final class ClickBluetooth: NSObject, CBCentralManagerDelegate {
     private var central: CBCentralManager?
     private var links: [ClickSide: ClickLink] = [:]
 
-    public init(onAvailability: @escaping (Availability) -> Void,
+    public init(sides: Set<ClickSide> = Set(ClickSide.allCases),
+                onAvailability: @escaping (Availability) -> Void,
                 onState: @escaping (ClickSide, ClickConnectionState) -> Void,
                 onEvent: @escaping (ClickEvent) -> Void) {
+        self.sides = sides
         self.onAvailability = onAvailability
         self.onState = onState
         self.onEvent = onEvent
@@ -85,7 +88,7 @@ public final class ClickBluetooth: NSObject, CBCentralManagerDelegate {
                                advertisementData: [String: Any], rssi RSSI: NSNumber) {
         guard central === self.central,
               let data = advertisementData[CBAdvertisementDataManufacturerDataKey] as? Data,
-              let side = ClickSide(manufacturerData: data), links[side] == nil,
+              let side = ClickSide(manufacturerData: data), sides.contains(side), links[side] == nil,
               link(for: peripheral) == nil else { return }
 
         let link = ClickLink(side: side, peripheral: peripheral, clock: clock, onState: { [weak self] state in

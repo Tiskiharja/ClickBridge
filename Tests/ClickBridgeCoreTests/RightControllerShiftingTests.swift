@@ -1,0 +1,125 @@
+import Foundation
+import Network
+#if !CLICKBRIDGE_STANDALONE_TESTS
+import XCTest
+@testable import ClickBridgeCore
+#endif
+
+/// Runs the production router and TCP listener with raw BLE reports from a fake link.
+final class RightControllerWireFixture {
+    enum Failure: Error {
+        case timedOut
+        case unexpectedStatus(Data?)
+        case unexpectedShifts(Data?)
+    }
+
+    private let right = SessionFixture(side: .right)
+    private let left = SessionFixture(side: .left)
+    private var server: OpenBikeControlServer?
+    private var client: NWConnection?
+    private var continuation: CheckedContinuation<Void, Error>?
+    private var timeout: DispatchWorkItem?
+
+    @MainActor
+    static func run() async throws {
+        let fixture = RightControllerWireFixture()
+        try await withCheckedThrowingContinuation { fixture.start($0) }
+    }
+
+    private func start(_ continuation: CheckedContinuation<Void, Error>) {
+        self.continuation = continuation
+        let server = OpenBikeControlServer(id: UUID()) { [weak self] event in
+            if case let .listening(port) = event { self?.connect(to: port) }
+        }
+        self.server = server
+        for controller in [right, left] {
+            controller.onEvent = { [weak server] event in server?.routeRightShift(event) }
+            controller.handshake()
+            controller.buttons()
+        }
+
+        // A release of this press must not be sent to a client that connects later.
+        right.buttons(.b)
+
+        let timeout = DispatchWorkItem { [weak self] in self?.finish(.failure(Failure.timedOut)) }
+        self.timeout = timeout
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5, execute: timeout)
+        do {
+            try server.start(advertise: false)
+        } catch {
+            finish(.failure(error))
+        }
+    }
+
+    private func connect(to port: UInt16) {
+        guard let port = NWEndpoint.Port(rawValue: port) else {
+            finish(.failure(Failure.timedOut))
+            return
+        }
+        let client = NWConnection(host: "127.0.0.1", port: port, using: .tcp)
+        self.client = client
+        client.start(queue: .main)
+        client.receive(minimumIncompleteLength: 3, maximumLength: 3) { [weak self] data, _, _, error in
+            guard let self else { return }
+            if let error {
+                self.finish(.failure(error))
+            } else if data == Data([2, 0xFF, 1]) {
+                self.sendReports()
+            } else {
+                self.finish(.failure(Failure.unexpectedStatus(data)))
+            }
+        }
+    }
+
+    private func sendReports() {
+        right.buttons()
+        left.buttons(.leftMinus, .rightPlus, .b)
+        left.buttons()
+        right.buttons(.a)
+        right.buttons(.rightPlus)
+        right.buttons(.rightPlus)
+        right.buttons()
+        right.buttons(.b)
+        right.session.disconnected()
+        right.handshake()
+        right.buttons(.b)
+        right.buttons()
+        right.buttons(.rightPlus)
+        right.buttons()
+
+        let expected = Data([
+            1, 1, 1, 1, 1, 0, // A right + press/release, with its duplicate suppressed.
+            1, 2, 1, 1, 2, 0, // Right B, released when Bluetooth disconnects.
+            1, 1, 1, 1, 1, 0  // A new right + press after reconnecting with B held.
+        ])
+        client?.receive(minimumIncompleteLength: expected.count, maximumLength: expected.count + 3) {
+            [weak self] data, _, _, error in
+            guard let self else { return }
+            if let error {
+                self.finish(.failure(error))
+            } else if data == expected {
+                self.finish(.success(()))
+            } else {
+                self.finish(.failure(Failure.unexpectedShifts(data)))
+            }
+        }
+    }
+
+    private func finish(_ result: Result<Void, Error>) {
+        guard let continuation else { return }
+        self.continuation = nil
+        timeout?.cancel()
+        client?.cancel()
+        server?.stop()
+        continuation.resume(with: result)
+    }
+}
+
+#if !CLICKBRIDGE_STANDALONE_TESTS
+final class RightControllerShiftingTests: XCTestCase {
+    @MainActor
+    func testRightControllerShiftsOverTCP() async throws {
+        try await RightControllerWireFixture.run()
+    }
+}
+#endif

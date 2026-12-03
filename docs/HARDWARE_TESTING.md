@@ -47,6 +47,21 @@ Follow-up runs identified type `0x00` at stream offset 32 after app capabilities
 4. Pair the controllable trainer directly in MyWhoosh, enable virtual shifting, and start a ride. Enter `up` and then `down` in the diagnostic, checking the displayed gear after each command. Test between the lowest and highest gears so both changes are observable. Expect one step up and one step down.
 5. Record the MyWhoosh version, displayed gears before and after each command, and whether MyWhoosh paired with ClickBridge. Enter `quit` to stop the diagnostic.
 
+## M3 — Shift from the right Click V2
+
+The automated test sent synthetic BLE reports through the production router and received the expected up and down records over local TCP. The physical right-controller test remains pending.
+
+1. Stop the synthetic diagnostic and any other app connected to the Click V2. Build and start the bridge:
+
+   ```sh
+   CLANG_MODULE_CACHE_PATH="$PWD/.build/module-cache" swift build --build-system native --disable-sandbox
+   .build/debug/clickbridge-diagnostic --bridge
+   ```
+
+2. Wake the right controller and pair **ClickBridge** under **OpenBikeControl** in MyWhoosh. Expect `right: ready` and `OpenBikeControl: 1 connected`. If the right side is awaiting input, tap and release once to establish the button baseline.
+3. With the trainer paired directly to MyWhoosh, enable virtual shifting and ride in a gear away from either limit. Tap the physical right `+` and then `B`. Expect one displayed gear step up and one down, with `rightPlus` and `b` press and release lines in the terminal. Hold `+` for several seconds to confirm it shifts just once. Tap `A` and confirm the gear stays put.
+4. Record the displayed gear before and after each tap, the corresponding log lines, and the trainer connection in MyWhoosh. Press Control-C to stop the bridge.
+
 ## Offline verification
 
 The shared fixture tables can also run without an XCTest installation:
@@ -59,4 +74,4 @@ swiftc -module-cache-path .build/module-cache -D CLICKBRIDGE_STANDALONE_TESTS \
 .build/clickbridge-tests
 ```
 
-Expect seven advertisement cases, 13 notification cases, 13 session checks, and 47 OpenBikeControl protocol checks to pass. With the diagnostic built, `python3 scripts/test-openbikecontrol.py` runs the TCP mock on IPv4 loopback. The diagnostic's `--help` path also runs without starting Bluetooth.
+Expect seven advertisement cases, 13 notification cases, 13 session checks, 47 OpenBikeControl protocol checks, and the right-controller wire test to pass. With the diagnostic built, `python3 scripts/test-openbikecontrol.py` runs the TCP mock on IPv4 loopback. The diagnostic's `--help` path also runs without starting Bluetooth.

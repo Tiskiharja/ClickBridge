@@ -32,8 +32,8 @@ Pinned upstream source evidence is in [docs/RESEARCH.md](docs/RESEARCH.md).
 - [x] M2.3 On actual Mac, use `dns-sd` with service type verified from spec. Confirm MyWhoosh discovers/connects and synthetic actions change displayed gear. Bonjour browse and resolve passed with `dns-sd`. MyWhoosh 6.3.0 stayed connected and registered synthetic shifts in both directions. See [HARDWARE_TESTING.md](docs/HARDWARE_TESTING.md).
 
 ## M3 — Right-side integration
-- [ ] M3.1 Route verified physical right + to gear up, right B to down (confirm labels/packets); left minus to down later. Other buttons unassigned. One shift per deliberate press, no repeat initially, no stale replay after disconnect. Follow spec for action press/release.
-- [ ] M3.2 Automated synthetic end-to-end test and real MyWhoosh right-hand shifting test. Verify displayed shifts and exclusive MyWhoosh trainer control. Record failures separately.
+- [ ] M3.1 Route verified physical right + to gear up, right B to down (confirm labels/packets); left minus to down later. Other buttons unassigned. One shift per deliberate press, no repeat initially, no stale replay after disconnect. Follow spec for action press/release. Routing and local wire tests pass. Confirmation of physical right + is pending.
+- [ ] M3.2 Automated synthetic end-to-end test and real MyWhoosh right-hand shifting test. The simulated BLE-to-TCP test passed. Verify displayed shifts and exclusive MyWhoosh trainer control in the physical trial. See [HARDWARE_TESTING.md](docs/HARDWARE_TESTING.md).
 
 ## M4 — Left-side restart and dual mode
 - [ ] M4.1 Adapt licensed upstream restart operation and timing (reported ~50 s, verify actual code). Distinguish controller reboot from host BLE disconnect. Use monotonic/injectable timer; cancel on shutdown/sleep/disconnect. Isolate right and network sessions from left restart. Re-handshake and re-subscribe; backoff on failures; clear pressed state and prevent reconnect phantom events.

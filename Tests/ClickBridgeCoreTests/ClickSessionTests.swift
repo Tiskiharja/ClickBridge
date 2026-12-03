@@ -4,7 +4,7 @@ import XCTest
 @testable import ClickBridgeCore
 #endif
 
-private final class FakeClickClock: ClickClock {
+final class FakeClickClock: ClickClock {
     private struct Timer {
         let deadline: Duration
         let action: () -> Void
@@ -31,17 +31,21 @@ private final class FakeClickClock: ClickClock {
     }
 }
 
-private final class SessionFixture {
+final class SessionFixture {
     let clock = FakeClickClock()
     var writes: [Data] = []
     var events: [ClickEvent] = []
     var states: [ClickConnectionState] = []
     let side: ClickSide
+    var onEvent: (ClickEvent) -> Void = { _ in }
 
     lazy var session = ClickSession(side: side, clock: clock,
                                    write: { [weak self] in self?.writes.append($0) },
                                    onState: { [weak self] in self?.states.append($0) },
-                                   onEvent: { [weak self] in self?.events.append($0) })
+                                   onEvent: { [weak self] event in
+        self?.events.append(event)
+        self?.onEvent(event)
+    })
 
     init(side: ClickSide = .right) { self.side = side }
 

@@ -2,14 +2,19 @@ import ClickBridgeCore
 import Darwin
 import Foundation
 
-let usage = "Usage: clickbridge-diagnostic [--openbikecontrol [--loopback]]"
+let usage = "Usage: clickbridge-diagnostic [--bridge | --openbikecontrol [--loopback]]"
 let arguments = Array(CommandLine.arguments.dropFirst())
 if arguments == ["--help"] || arguments == ["-h"] {
     print(usage)
     print("Run with no arguments to scan for Click V2 controllers and print button events.")
+    print("Run with --bridge to send right Click V2 shifts to MyWhoosh.")
     print("Run with --openbikecontrol to send synthetic shifts to a local app over TCP.")
     print("Add --loopback to skip Bonjour and bind to 127.0.0.1 for a local mock client.")
     exit(0)
+}
+
+func reportClickEvent(_ event: ClickEvent) {
+    print("\(event.timestamp) \(event.side.rawValue) \(event.button) \(event.phase.rawValue)")
 }
 
 // Flush statuses immediately when piping diagnostics to a file.
@@ -21,16 +26,14 @@ case []:
         print("Bluetooth: \(state.rawValue)")
     }, onState: { side, state in
         print("\(side.rawValue): \(state)")
-    }, onEvent: { event in
-        print("\(event.timestamp) \(event.side.rawValue) \(event.button) \(event.phase.rawValue)")
-    })
+    }, onEvent: reportClickEvent)
     bluetooth.start()
     stop = bluetooth.stop
-case ["--openbikecontrol"], ["--openbikecontrol", "--loopback"]:
+case ["--bridge"], ["--openbikecontrol"], ["--openbikecontrol", "--loopback"]:
     let loopback = arguments.contains("--loopback")
     let diagnostic = OpenBikeControlDiagnostic(loopback: loopback)
     do {
-        try diagnostic.start(loopback: loopback)
+        try diagnostic.start(loopback: loopback, bridge: arguments == ["--bridge"])
     } catch {
         FileHandle.standardError.write(Data("Could not start OpenBikeControl listener.\n".utf8))
         exit(1)

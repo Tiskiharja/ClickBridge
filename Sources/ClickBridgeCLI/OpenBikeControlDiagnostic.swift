@@ -3,6 +3,7 @@ import Foundation
 
 final class OpenBikeControlDiagnostic {
     private let server: OpenBikeControlServer
+    private var bluetooth: ClickBluetooth?
     private var held: OpenBikeControlShift?
     private var release: DispatchWorkItem?
 
@@ -48,8 +49,12 @@ final class OpenBikeControlDiagnostic {
         }
     }
 
-    func start(loopback: Bool) throws {
+    func start(loopback: Bool, bridge: Bool) throws {
         try server.start(advertise: !loopback)
+        if bridge {
+            startRightController()
+            return
+        }
         print("Enter up or down for a test shift, or quit to stop.")
         DispatchQueue.global().async { [weak self] in
             while let line = readLine() {
@@ -61,7 +66,25 @@ final class OpenBikeControlDiagnostic {
         }
     }
 
+    private func startRightController() {
+        let bluetooth = ClickBluetooth(sides: [.right], onAvailability: { state in
+            print("Bluetooth: \(state.rawValue)")
+        }, onState: { side, state in
+            print("\(side.rawValue): \(state)")
+        }, onEvent: { [weak self] event in
+            reportClickEvent(event)
+            if let count = self?.server.routeRightShift(event), count == 0, event.phase == .press {
+                print("No connected app accepts this shift.")
+            }
+        })
+        self.bluetooth = bluetooth
+        print("Wake the right Click V2. Press Control-C to stop the bridge.")
+        bluetooth.start()
+    }
+
     func stop() {
+        bluetooth?.stop()
+        bluetooth = nil
         release?.cancel()
         release = nil
         held = nil
