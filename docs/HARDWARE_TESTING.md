@@ -22,7 +22,7 @@ The trace establishes physical dual-controller input and Bluetooth power-cycle r
 
 Local Bonjour browse and resolve passed on the Mac. A mock app connected to the advertised endpoint and received a synthetic press and release. MyWhoosh connected and sent its capability list during the first physical test. ClickBridge then rejected an incoming message on every connection attempt. Shifts could not be sent because the socket had already closed.
 
-If the reconnect loop recurs, restart the rebuilt diagnostic and record one complete `invalid incoming message (...)` line. The parentheses report the parser's reason and may include the message type and byte offset. The diagnostic omits packet payloads and endpoint addresses.
+The follow-up run identified type `0x00` at stream offset 32 after app capabilities. The rebuilt diagnostic now consumes this byte at a record boundary after app-info. The TCP mock remained connected and received a synthetic shift after sending it. Repeat the connection and gear check in MyWhoosh. If it disconnects again, record the first complete `invalid incoming message (...)` line. The diagnostic omits packet payloads and endpoint addresses.
 
 1. With MyWhoosh and ClickBridge on the same Mac, build and start the network diagnostic:
 
@@ -57,4 +57,4 @@ swiftc -module-cache-path .build/module-cache -D CLICKBRIDGE_STANDALONE_TESTS \
 .build/clickbridge-tests
 ```
 
-Expect seven advertisement cases, 13 notification cases, 13 session checks, and 43 OpenBikeControl protocol checks to pass. With the diagnostic built, `python3 scripts/test-openbikecontrol.py` runs the TCP mock on IPv4 loopback. The diagnostic's `--help` path also runs without starting Bluetooth.
+Expect seven advertisement cases, 13 notification cases, 13 session checks, and 47 OpenBikeControl protocol checks to pass. With the diagnostic built, `python3 scripts/test-openbikecontrol.py` runs the TCP mock on IPv4 loopback. The diagnostic's `--help` path also runs without starting Bluetooth.

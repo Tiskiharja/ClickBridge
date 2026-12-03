@@ -57,3 +57,7 @@ Advertise the ClickBridge service through Network.framework on the local Bonjour
 ## D015 — Diagnose the MyWhoosh reconnect loop
 
 MyWhoosh reached the TCP listener and sent capabilities, followed by a parser rejection on every attempt. The original CLI collapsed every parser failure into the same message. Report the reason and the type and stream offset when available. Preserve frame validation until the actual rejected input is known. Log structural metadata only.
+
+## D016 — Tolerate the observed zero byte after MyWhoosh app-info
+
+The second MyWhoosh trial reported `0x00` at stream offset 32 after capabilities. The pinned app-to-device format specifies no message starting with that byte. As a compatibility trial, consume it as a no-op at a record boundary after valid app-info. Keep all other framing checks in effect. The local mock confirmed shift delivery after the byte. Its meaning and MyWhoosh gear behavior remain unverified.

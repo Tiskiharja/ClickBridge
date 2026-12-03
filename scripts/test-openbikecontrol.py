@@ -67,10 +67,11 @@ def run(binary):
             expect_frame(first, b"\x02\xff\x01")
             expect_output("OpenBikeControl: 1 connected")
 
-            # Split the app-info header and combine its remainder with haptic data.
+            # Reproduce the zero after app-info and verify later haptic and shift traffic.
             first.sendall(b"\x04\x01")
-            first.sendall(b"\x04mock\x00\x01\x01\x03\x01\x00\x00")
+            first.sendall(b"\x04mock\x00\x01\x01\x00\x03\x01\x00\x00")
             expect_output("OpenBikeControl: app capabilities received")
+            first.sendall(b"\x00")
             command("down")
             expect_output("No connected app accepts this shift.")
             command("up")
@@ -79,7 +80,7 @@ def run(binary):
 
             # A device-to-app message in the opposite direction closes this connection.
             first.sendall(b"\x02\xff\x01")
-            expect_output("OpenBikeControl: invalid incoming message (unexpected type 0x02 at stream offset 14)")
+            expect_output("OpenBikeControl: invalid incoming message (unexpected type 0x02 at stream offset 16)")
             if first.recv(1):
                 raise AssertionError("Malformed input did not close the client")
             expect_output("OpenBikeControl: 0 connected")
