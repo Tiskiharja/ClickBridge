@@ -1,0 +1,46 @@
+import Foundation
+#if !CLICKBRIDGE_STANDALONE_TESTS
+import XCTest
+@testable import ClickBridgeCore
+#endif
+
+private struct AdvertisementCase {
+    let name: String
+    let bytes: Data
+    let expected: ClickSide?
+
+    var actual: ClickSide? { ClickSide(manufacturerData: bytes) }
+
+    static let cases: [Self] = [
+        .init(name: "left", bytes: Data([0x4A, 0x09, 0x0B]), expected: .left),
+        .init(name: "right with trailing data", bytes: Data([0x4A, 0x09, 0x0A, 0x00]), expected: .right),
+        .init(name: "empty", bytes: Data(), expected: nil),
+        .init(name: "truncated", bytes: Data([0x4A, 0x09]), expected: nil),
+        .init(name: "wrong vendor", bytes: Data([0x09, 0x4A, 0x0A]), expected: nil),
+        .init(name: "Click V1 product", bytes: Data([0x4A, 0x09, 0x09]), expected: nil),
+        .init(name: "nonzero data slice offset", bytes: Data([0xFF, 0x4A, 0x09, 0x0B]).dropFirst(), expected: .left)
+    ]
+}
+
+#if CLICKBRIDGE_STANDALONE_TESTS
+@main
+private enum ClickSideTests {
+    static func main() {
+        let cases = AdvertisementCase.cases
+        let failures = cases.filter { $0.actual != $0.expected }
+        for test in failures {
+            print("FAIL: \(test.name), expected \(String(describing: test.expected)), got \(String(describing: test.actual))")
+        }
+        guard failures.isEmpty else { exit(1) }
+        print("Passed \(cases.count) advertisement cases")
+    }
+}
+#else
+final class ClickSideTests: XCTestCase {
+    func testManufacturerDataIdentifiesOnlyClickV2() {
+        for test in AdvertisementCase.cases {
+            XCTAssertEqual(test.actual, test.expected, test.name)
+        }
+    }
+}
+#endif
