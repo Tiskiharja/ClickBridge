@@ -18,6 +18,31 @@ The trace establishes physical dual-controller input and Bluetooth power-cycle r
 4. Switch Bluetooth off and back on. Expect `poweredOff` and disconnected entries for the active sides, followed by rediscovery when Bluetooth is on and the controllers are awake. Leave the buttons untouched during reconnection and confirm that no press occurs until a deliberate tap. Press Control-C to stop the diagnostic.
 5. Record macOS and controller firmware versions if available, the state and event lines for each observed result, and any missing input or connection errors. The diagnostic omits raw data and device identifiers. If the diagnostic prints `Bluetooth: unauthorized`, enable Bluetooth access for the responsible app in **System Settings → Privacy & Security → Bluetooth**, then relaunch it.
 
+## M2 — MyWhoosh with synthetic shifts
+
+Local Bonjour browse and resolve passed on the Mac. A mock app connected to the advertised endpoint and received a synthetic press and release. Gear changes in MyWhoosh remain pending.
+
+1. With MyWhoosh and ClickBridge on the same Mac, build and start the network diagnostic:
+
+   ```sh
+   CLANG_MODULE_CACHE_PATH="$PWD/.build/module-cache" swift build --build-system native --disable-sandbox
+   .build/debug/clickbridge-diagnostic --openbikecontrol
+   ```
+
+   Expect a listening port and `OpenBikeControl: advertising _openbikecontrol._tcp`. Allow local network access if prompted. This mode does not start Bluetooth.
+
+2. In another terminal, run:
+
+   ```sh
+   dns-sd -B _openbikecontrol._tcp local.
+   ```
+
+   Expect a `ClickBridge` service. Press Control-C, then run `dns-sd -L ClickBridge _openbikecontrol._tcp local.` to confirm that the service resolves to the diagnostic's port. If Bonjour renamed the service, use the displayed name. Press Control-C again after it resolves.
+
+3. In MyWhoosh's pairing screen, select **OpenBikeControl** and pair **ClickBridge**. Expect `OpenBikeControl: 1 connected` in the diagnostic. MyWhoosh may send a capability list immediately after connecting.
+4. Pair the controllable trainer directly in MyWhoosh, enable virtual shifting, and start a ride. Enter `up` and then `down` in the diagnostic, checking the displayed gear after each command. Test between the lowest and highest gears so both changes are observable. Expect one step up and one step down.
+5. Record the MyWhoosh version, displayed gears before and after each command, and whether MyWhoosh paired with ClickBridge. Enter `quit` to stop the diagnostic.
+
 ## Offline verification
 
 The shared fixture tables can also run without an XCTest installation:
@@ -30,4 +55,4 @@ swiftc -module-cache-path .build/module-cache -D CLICKBRIDGE_STANDALONE_TESTS \
 .build/clickbridge-tests
 ```
 
-Expect seven advertisement cases, 13 notification cases, and 13 session checks to pass. The diagnostic's `--help` path runs without starting Bluetooth.
+Expect seven advertisement cases, 13 notification cases, 13 session checks, and 42 OpenBikeControl protocol checks to pass. With the diagnostic built, `python3 scripts/test-openbikecontrol.py` runs the TCP mock on IPv4 loopback. The diagnostic's `--help` path also runs without starting Bluetooth.

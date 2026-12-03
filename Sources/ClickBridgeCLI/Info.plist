@@ -8,5 +8,11 @@
     <string>ClickBridge Diagnostic</string>
     <key>NSBluetoothAlwaysUsageDescription</key>
     <string>ClickBridge uses Bluetooth to read buttons from your Zwift Click V2 controllers.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>ClickBridge uses Bonjour so MyWhoosh can discover its shifting service on this Mac.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_openbikecontrol._tcp</string>
+    </array>
 </dict>
 </plist>
