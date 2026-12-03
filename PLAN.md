@@ -1,7 +1,7 @@
 # ClickBridge implementation plan
 
 ## Outcome
-Build a free MIT-licensed native macOS bridge for both brand-new Zwift Click V2 controllers and MyWhoosh, using BLE controller input and the native OpenBikeControl network protocol. Target operation without a Zwift subscription, daily activation, or paid middleware via the known left-controller restart approach, **subject to verification on the user's actual firmware**. MyWhoosh retains exclusive smart trainer control. No actual hardware compatibility is claimed yet.
+Build a free MIT-licensed native macOS bridge for both brand-new Zwift Click V2 controllers and MyWhoosh, using BLE controller input and the native OpenBikeControl network protocol. Target operation without a Zwift subscription, daily activation, or paid middleware via the known left-controller restart approach, **subject to verification on the user's actual firmware**. MyWhoosh retains exclusive smart trainer control. Compatibility evidence is recorded by milestone in [HARDWARE_TESTING.md](docs/HARDWARE_TESTING.md).
 
 ## Upstream references
 - TrainerHUD: https://github.com/hugoBourretDesmarais/TrainerHUD — reported MIT license; verify checked-out license and reuse relevant BLE discovery, Click V2 handshake, decoding, left restart, reconnection, and tests. Exclude FTMS/trainer/workout/HUD code.
@@ -29,7 +29,7 @@ Pinned upstream source evidence is in [docs/RESEARCH.md](docs/RESEARCH.md).
 ## M2 — OpenBikeControl independently of BLE
 - [x] M2.1 Read actual protocol spec and implement framing, parsing, capability negotiation, identity, button actions, TCP lifecycle and required Bonjour registration. Handle fragmented/coalesced TCP reads. Restrict exposure as far as discovery allows. No public internet forwarding.
 - [x] M2.2 Provide synthetic up/down input via CLI or on-screen controls; create mock client and end-to-end message tests. Test invalid frames, unsupported actions, reconnect cleanup, press/release, disconnect.
-- [ ] M2.3 On actual Mac, use `dns-sd` with service type verified from spec. Confirm MyWhoosh discovers/connects and synthetic actions change displayed gear. Bonjour browse and resolve passed with `dns-sd`. MyWhoosh sent zero bytes before and after capability negotiation. The compatibility change passed the TCP mock. A stable MyWhoosh connection and gear changes remain to be verified. See [HARDWARE_TESTING.md](docs/HARDWARE_TESTING.md).
+- [x] M2.3 On actual Mac, use `dns-sd` with service type verified from spec. Confirm MyWhoosh discovers/connects and synthetic actions change displayed gear. Bonjour browse and resolve passed with `dns-sd`. MyWhoosh 6.3.0 stayed connected and registered synthetic shifts in both directions. See [HARDWARE_TESTING.md](docs/HARDWARE_TESTING.md).
 
 ## M3 — Right-side integration
 - [ ] M3.1 Route verified physical right + to gear up, right B to down (confirm labels/packets); left minus to down later. Other buttons unassigned. One shift per deliberate press, no repeat initially, no stale replay after disconnect. Follow spec for action press/release.
