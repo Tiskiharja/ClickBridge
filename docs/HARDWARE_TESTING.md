@@ -66,6 +66,8 @@ The automated test sent synthetic BLE reports through the production router and 
 
 ## M4 — Test both controllers with scheduled left restarts
 
+**60-minute ride passed.** The rider completed the follow-up ride with both controllers in scheduled left restart mode and reported smooth operation throughout. Restart counts, per-cycle logs, and prior Zwift activation history were not supplied.
+
 Start with two or three restart cycles before attempting the 60-minute ride. The mode is opt-in. The automated test covered the restart timer, left and right routing on the same TCP connection, held-button cleanup, and simulated sleep and wake. The user confirmed that both shift directions worked before and after the first left restart. The terminal showed two reset commands followed by automatic BLE reconnection and re-handshake. The right BLE and MyWhoosh TCP sessions remained connected until Control-C. Right events continued while the left was awaiting input after the first restart. A right press begun before the second restart released during that restart.
 
 | Cycle | Handshake to restart request | Restart request to BLE disconnect | Restart request to handshake | Restart request to input ready |
@@ -73,7 +75,7 @@ Start with two or three restart cycles before attempting the 60-minute ride. The
 | 1 | 52.50 s | 0.16 s | 3.90 s | 9.69 s |
 | 2 | 52.50 s | 0.18 s | 5.37 s | Trial stopped while awaiting input |
 
-The first left input report arrived 5.79 seconds after the new handshake. Input readiness depends on when a valid report arrives. The terminal trace does not measure button-to-message latency. The 60-minute ride and activation history remain pending.
+The first left input report arrived 5.79 seconds after the new handshake. Input readiness depends on when a valid report arrives. Button-to-message latency and operation without recent Zwift activation remain unverified.
 
 1. Quit the old ClickBridge process and any other app connected to the controllers. To test operation without manual activation, leave Zwift closed and note if the controllers were recently activated there.
 2. Build and start the dual-controller bridge:

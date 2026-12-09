@@ -17,6 +17,6 @@ The build also provides a SwiftUI control window and menu-bar controls. Stop the
 
 ## Status
 
-Right-controller shifting and a short dual-controller restart trial passed with MyWhoosh 6.3.0. The 60-minute ride and interactive app verification are still pending. See the [hardware testing guide](docs/HARDWARE_TESTING.md) for results and test steps.
+Right-controller shifting and a 60-minute ride with both controllers in scheduled restart mode passed. The SwiftUI app still needs interactive verification. See the [hardware testing guide](docs/HARDWARE_TESTING.md) for results and test steps.
 
 ClickBridge is [MIT licensed](LICENSE). See the [third-party notices](THIRD_PARTY_NOTICES.md) for upstream credits.
