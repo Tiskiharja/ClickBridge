@@ -11,7 +11,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift build
 .build/debug/clickbridge-diagnostic --bridge
 ```
 
-Wake your right Click V2, then pair **ClickBridge** under **OpenBikeControl** in MyWhoosh and enable virtual shifting. Right **+** shifts up and **B** shifts down. For both controllers, start the diagnostic with `--bridge --left-restart` instead. Left **−** shifts down, and the left controller periodically restarts and reconnects.
+Wake your right Click V2, then pair **ClickBridge** under **OpenBikeControl** in MyWhoosh and enable virtual shifting. Right **+** shifts up and **B** shifts down. For both controllers, start the diagnostic with `--bridge --left-restart` instead. Left **−** shifts down, and the left controller periodically restarts and reconnects. The first tap after reconnect can establish button state without shifting.
 
 The build also provides a SwiftUI control window and menu-bar controls. Stop the diagnostic before launching `.build/debug/clickbridge-app`.
 

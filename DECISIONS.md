@@ -81,3 +81,7 @@ Keep the verified right-only bridge as the default. Scheduled left restart and m
 ## D021 — Build the control window with the Command Line Tools
 
 The current SDK's SwiftUI `@State` macro requires the SwiftUIMacros plug-in missing from Command Line Tools. Keep transient export state in the existing Combine model and bind the SwiftUI exporter to it. Both the app and diagnostic use the package's embedded permission descriptions. The app uses the production Bluetooth and OpenBikeControl sessions and keeps right-only mode as the first-run selection.
+
+## D022 — Retain the reconnect button baseline
+
+The 60-minute trial was usable with occasional missed first taps on left −. This fits the existing first-report baseline, which prevents a held button from generating a gear change after a reconnect. The rider accepted the behavior, so keep the baseline and document it in the quick start.

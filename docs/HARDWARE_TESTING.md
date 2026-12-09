@@ -66,7 +66,11 @@ The automated test sent synthetic BLE reports through the production router and 
 
 ## M4 — Test both controllers with scheduled left restarts
 
-**60-minute ride passed.** The rider completed the follow-up ride with both controllers in scheduled left restart mode and reported smooth operation throughout. Restart counts, per-cycle logs, and prior Zwift activation history were not supplied.
+**60-minute ride passed.** The rider completed the follow-up ride with both controllers in scheduled left restart mode and reported smooth operation throughout. The rider also reported that the first left − tap sometimes did not shift, with subsequent taps working normally.
+
+The supplied log spans about 65 minutes, including time before and after the ride. It shows 67 left restart requests and 66 completed BLE re-handshakes. The log ends during the final handshake. From reset request to `awaitingInput`, the median was 5.37 seconds and the range was 3.59–17.51 seconds. The median time from handshake completion to the next restart request was 52.50 seconds. The log shows right-button events during left reconnection and records no right BLE or OpenBikeControl disconnect.
+
+After reconnect, the first valid button report establishes the held-button baseline. If the first report carries a press of left −, it can move the controller from `awaitingInput` to `ready` without shifting. This is consistent with the rider's observation. The baseline prevents a button held across a reconnect from causing a shift. The log does not capture physical taps it never received or identify which reported misses occurred during reconnect.
 
 Start with two or three restart cycles before attempting the 60-minute ride. The mode is opt-in. The automated test covered the restart timer, left and right routing on the same TCP connection, held-button cleanup, and simulated sleep and wake. The user confirmed that both shift directions worked before and after the first left restart. The terminal showed two reset commands followed by automatic BLE reconnection and re-handshake. The right BLE and MyWhoosh TCP sessions remained connected until Control-C. Right events continued while the left was awaiting input after the first restart. A right press begun before the second restart released during that restart.
 
