@@ -28,6 +28,7 @@ let package = Package(
         .target(name: "ClickBridgeCore"),
         bridgeExecutable("ClickBridgeCLI"),
         bridgeExecutable("ClickBridgeApp"),
-        .testTarget(name: "ClickBridgeCoreTests", dependencies: ["ClickBridgeCore"])
+        .testTarget(name: "ClickBridgeCoreTests", dependencies: ["ClickBridgeCore"]),
+        .testTarget(name: "ClickBridgeAppTests", dependencies: ["ClickBridgeApp"])
     ]
 )

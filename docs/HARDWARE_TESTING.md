@@ -96,7 +96,9 @@ The first left input report arrived 5.79 seconds after the new handshake. Input 
 
 ## M5 — macOS control window
 
-The development executable builds with Command Line Tools. The window and menu-bar interaction remain to be tested on screen.
+The rider completed a 60-minute right-only ride in the SwiftUI app and reported that it worked as expected. Log export succeeded. The export held the latest 150 entries, all from a 36-minute span of repeated right-controller discovery timeouts and reconnect attempts. That window contained no shift or readiness entries. The timing of this retry loop relative to active riding is unconfirmed. The app now groups consecutive discovery timeouts per side so an extended retry loop uses one entry with a count and most recent occurrence.
+
+The individual shift test controls, reconnect controls, left restart display, and menu-bar shutdown still need specific verification.
 
 1. Stop the diagnostic CLI before starting the app so both instances do not try to connect to the controllers. After the native build, run `.build/debug/clickbridge-app`.
 2. Check that the **Right only** mode initially appears on a fresh install. Click **Start Bridge**, allow Bluetooth and local network access if prompted, wake the controller and pair ClickBridge in MyWhoosh. Verify that the device and network labels reflect readiness and connection.

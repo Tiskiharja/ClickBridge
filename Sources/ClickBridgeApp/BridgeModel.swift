@@ -30,6 +30,20 @@ struct BridgeLogEntry: Identifiable {
     let id = UUID()
     let time = Date()
     let message: String
+    private(set) var repeatCount = 1
+    private var lastOccurrence: Date?
+
+    init(message: String) { self.message = message }
+
+    var text: String {
+        guard let lastOccurrence else { return message }
+        return "\(message) ×\(repeatCount) (last at \(lastOccurrence.formatted(.iso8601)))"
+    }
+
+    mutating func recordRepeat() {
+        repeatCount += 1
+        lastOccurrence = Date()
+    }
 }
 
 @MainActor
@@ -55,6 +69,7 @@ final class BridgeModel: ObservableObject {
     private var server: OpenBikeControlServer?
     private var bluetoothPower: ClickBluetoothPowerObserver?
     private var release: DispatchWorkItem?
+    private var discoveryTimeoutEntries: [ClickSide: UUID] = [:]
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -62,7 +77,7 @@ final class BridgeModel: ObservableObject {
     }
 
     var logText: String {
-        log.map { "\($0.time.formatted(.iso8601)) \($0.message)" }.joined(separator: "\n") + "\n"
+        log.map { "\($0.time.formatted(.iso8601)) \($0.text)" }.joined(separator: "\n") + "\n"
     }
 
     func start() {
@@ -154,14 +169,17 @@ final class BridgeModel: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(100), execute: work)
     }
 
-    func record(_ message: String) {
-        log.append(BridgeLogEntry(message: message))
+    @discardableResult
+    func record(_ message: String) -> UUID {
+        let entry = BridgeLogEntry(message: message)
+        log.append(entry)
         if log.count > 150 { log.removeFirst(log.count - 150) }
+        return entry.id
     }
 
-    private func receive(_ state: ClickConnectionState, from side: ClickSide) {
+    func receive(_ state: ClickConnectionState, from side: ClickSide) {
         sides[side] = state
-        record("\(side.rawValue.capitalized) \(state.displayName)")
+        recordControllerState(state, from: side)
         guard side == .left, mode == .leftRestart else { return }
         switch state {
         case .awaitingInput:
@@ -171,6 +189,24 @@ final class BridgeModel: ObservableObject {
         default:
             restartDeadline = nil
             if state == .restarting { lastRestart = Date() }
+        }
+    }
+
+    private func recordControllerState(_ state: ClickConnectionState, from side: ClickSide) {
+        let message = "\(side.rawValue.capitalized) \(state.displayName)"
+        switch state {
+        case .error(.discoveryTimedOut):
+            if let entryID = discoveryTimeoutEntries[side],
+               let index = log.firstIndex(where: { $0.id == entryID }) {
+                log[index].recordRepeat()
+            } else {
+                discoveryTimeoutEntries[side] = record(message)
+            }
+        case .reconnecting where discoveryTimeoutEntries[side] != nil:
+            break
+        default:
+            discoveryTimeoutEntries.removeValue(forKey: side)
+            record(message)
         }
     }
 

@@ -72,7 +72,7 @@ struct BridgeWindow: View {
                             Text(entry.time, style: .time)
                                 .foregroundStyle(.secondary)
                                 .font(.system(.caption, design: .monospaced))
-                            Text(entry.message)
+                            Text(entry.text)
                         }
                     }
                 }

@@ -85,3 +85,7 @@ The current SDK's SwiftUI `@State` macro requires the SwiftUIMacros plug-in miss
 ## D022 — Retain the reconnect button baseline
 
 The 60-minute trial was usable with occasional missed first taps on left −. This fits the existing first-report baseline, which prevents a held button from generating a gear change after a reconnect. The rider accepted the behavior, so keep the baseline and document it in the quick start.
+
+## D023 — Group repeated discovery timeouts in the app log
+
+An export after the right-only ride contained 75 timeout/reconnect pairs, which filled the 150-entry history. Group consecutive discovery timeouts by controller, keeping the initial timestamp, retry count and latest occurrence. A different controller state ends the group, except for the automatic reconnect state between retries. Test that an earlier readiness event survives the same 75 retries.
