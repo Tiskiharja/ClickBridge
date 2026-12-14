@@ -1,22 +1,28 @@
 # ClickBridge
 
-ClickBridge is an open-source macOS bridge that lets you use Zwift Click V2 controllers for virtual shifting in MyWhoosh. It reads the controllers over Bluetooth and sends button events to MyWhoosh on the same Mac via OpenBikeControl. Pair your smart trainer directly with MyWhoosh, which controls trainer resistance.
+ClickBridge lets you use Zwift Click V2 controllers for virtual shifting in MyWhoosh on the same Mac. It reads the controllers over Bluetooth and sends button events over OpenBikeControl. Pair your smart trainer directly with MyWhoosh, which controls trainer resistance.
 
-## Quick start
+## Getting started
 
-Build from source on macOS 14 or later with Xcode installed:
+You’ll need macOS 14 or later, Xcode with first-launch setup completed, MyWhoosh, and a Zwift Click V2 controller.
 
-```sh
-DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift build
-.build/debug/clickbridge-diagnostic --bridge
-```
+1. Clone or download this repository from GitHub. From the project folder in Terminal, build and launch the app:
 
-Wake your right Click V2, then pair **ClickBridge** under **OpenBikeControl** in MyWhoosh and enable virtual shifting. Right **+** shifts up and **B** shifts down. For both controllers, start the diagnostic with `--bridge --left-restart` instead. Left **−** shifts down, and the left controller periodically restarts and reconnects. The first tap after reconnect can establish button state without shifting.
+   ```sh
+   DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift build
+   .build/debug/clickbridge-app
+   ```
 
-The build also provides a SwiftUI control window and menu-bar controls. Stop the diagnostic before launching `.build/debug/clickbridge-app`.
+2. Choose **Right only** and click **Start Bridge**. Allow Bluetooth and local network access if prompted, then wake the right controller.
+3. In MyWhoosh’s pairing screen, select **OpenBikeControl** and pair **ClickBridge**. Pair your trainer directly in MyWhoosh and enable virtual shifting.
+4. Once the controller shows **Ready**, try right **+** to shift up and **B** to shift down. If it’s waiting for a button, tap and release once to establish the button state.
 
-## Status
+To try both controllers, stop the bridge and select **Both with left restart** before starting again. Left **−** shifts down. The left controller restarts periodically, and its first tap after reconnect can be used to establish button state.
 
-Right-controller shifting and a 60-minute ride with both controllers in scheduled restart mode passed. The SwiftUI app also completed a right-only 60-minute ride by rider report. See the [hardware testing guide](docs/HARDWARE_TESTING.md) for results and test steps.
+## Project status
+
+ClickBridge is an early **build-from-source preview**. A 60-minute right-only ride passed in the macOS app. A separate 60-minute ride with both controllers passed using the diagnostic CLI, with occasional missed first taps on the left after reconnect. The MyWhoosh integration was tested with version 6.3.0.
+
+A downloadable macOS app is planned. The app’s left-restart display and some controls still need hands-on testing. Operation without recent Zwift activation is also unverified. If you try ClickBridge, share your macOS and MyWhoosh versions, which mode you used, and what worked or failed. The app’s **Export Log** button can help with troubleshooting. [Hardware testing guide](docs/HARDWARE_TESTING.md)
 
 ClickBridge is [MIT licensed](LICENSE). See the [third-party notices](THIRD_PARTY_NOTICES.md) for upstream credits.
