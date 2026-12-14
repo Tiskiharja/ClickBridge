@@ -14,7 +14,7 @@ You’ll need macOS 14 or later, Xcode with first-launch setup completed, MyWhoo
    ```
 
 2. Choose **Right only** and click **Start Bridge**. Allow Bluetooth and local network access if prompted, then wake the right controller.
-3. In MyWhoosh’s pairing screen, select **OpenBikeControl** and pair **ClickBridge**. Pair your trainer directly in MyWhoosh and enable virtual shifting.
+3. Allow **Local Network** access for MyWhoosh so it can discover and connect to ClickBridge over OpenBikeControl. In MyWhoosh’s pairing screen, select **OpenBikeControl** and pair **ClickBridge**. Pair your trainer directly in MyWhoosh and enable virtual shifting.
 4. Once the controller shows **Ready**, try right **+** to shift up and **B** to shift down. If it’s waiting for a button, tap and release once to establish the button state.
 
 To try both controllers, stop the bridge and select **Both with left restart** before starting again. Left **−** shifts down. The left controller restarts periodically, and its first tap after reconnect can be used to establish button state.

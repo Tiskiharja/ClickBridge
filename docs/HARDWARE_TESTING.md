@@ -43,7 +43,7 @@ Follow-up runs identified type `0x00` at stream offset 32 after app capabilities
 
    Expect a `ClickBridge` service. Press Control-C, then run `dns-sd -L ClickBridge _openbikecontrol._tcp local.` to confirm that the service resolves to the diagnostic's port. If Bonjour renamed the service, use the displayed name. Press Control-C again after it resolves.
 
-3. In MyWhoosh's pairing screen, select **OpenBikeControl** and pair **ClickBridge**. Expect `OpenBikeControl: 1 connected` in the diagnostic. MyWhoosh may send a capability list immediately after connecting.
+3. Allow **Local Network** access for MyWhoosh so it can discover and connect to ClickBridge. In MyWhoosh's pairing screen, select **OpenBikeControl** and pair **ClickBridge**. Expect `OpenBikeControl: 1 connected` in the diagnostic. MyWhoosh may send a capability list immediately after connecting.
 4. Pair the controllable trainer directly in MyWhoosh, enable virtual shifting, and start a ride. Enter `up` and then `down` in the diagnostic, checking the displayed gear after each command. Test between the lowest and highest gears so both changes are observable. Expect one step up and one step down.
 5. Record the MyWhoosh version, displayed gears before and after each command, and whether MyWhoosh paired with ClickBridge. Enter `quit` to stop the diagnostic.
 
