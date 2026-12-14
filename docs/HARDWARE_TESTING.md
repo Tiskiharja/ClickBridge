@@ -96,7 +96,7 @@ The first left input report arrived 5.79 seconds after the new handshake. Input 
 
 ## M5 — macOS control window
 
-The rider completed a 60-minute right-only ride in the SwiftUI app and reported that it worked as expected. Log export succeeded. The export held the latest 150 entries, all from a 36-minute span of repeated right-controller discovery timeouts and reconnect attempts. That window contained no shift or readiness entries. The timing of this retry loop relative to active riding is unconfirmed. The app now groups consecutive discovery timeouts per side so an extended retry loop uses one entry with a count and most recent occurrence.
+The rider completed a 60-minute right-only ride in the SwiftUI app and reported that it worked as expected. Log export succeeded. The export held the latest 150 entries, all from a 36-minute span of repeated right-controller discovery timeouts and reconnect attempts. That window contained no shift or readiness entries. The rider confirmed the ride had already ended when the retries began. ClickBridge was left open while the bike was removed from the trainer and the rider cleaned up. The app now groups consecutive discovery timeouts per side so an extended retry loop uses one entry with a count and most recent occurrence.
 
 The individual shift test controls, reconnect controls, left restart display, and menu-bar shutdown still need specific verification.
 

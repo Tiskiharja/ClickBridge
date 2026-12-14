@@ -88,4 +88,4 @@ The 60-minute trial was usable with occasional missed first taps on left −. Th
 
 ## D023 — Group repeated discovery timeouts in the app log
 
-An export after the right-only ride contained 75 timeout/reconnect pairs, which filled the 150-entry history. Group consecutive discovery timeouts by controller, keeping the initial timestamp, retry count and latest occurrence. A different controller state ends the group, except for the automatic reconnect state between retries. Test that an earlier readiness event survives the same 75 retries.
+The rider confirmed that all 75 timeout/reconnect pairs in the export occurred after the right-only ride, while the app was open during cleanup. The retries filled the 150-entry history. Group consecutive discovery timeouts by controller, keeping the initial timestamp, retry count and latest occurrence. A different controller state ends the group, except for the automatic reconnect state between retries. Test that an earlier readiness event survives the same 75 retries.
