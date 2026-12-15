@@ -22,3 +22,5 @@
 - M4.3 software timing implemented in the app and CLI. Seven XCTest cases passed, including seven queued presses on loopback and timing export formatting. Next collect a short app log on hardware. Physical press latency remains unmeasured.
 
 - M5.1/M5.2 app model tests passed for control actions, mode persistence, restart deadlines, simulated client recovery, repeated sleep/wake and post-stop cleanup. Disconnect now clears stale button and reset labels. All ten XCTest cases and the TCP smoke test passed. Next package the updated app for hands-on checks.
+
+- M6.1 release build at `artifacts/build.sK8L6s/ClickBridge.app` includes timing and control changes. Strict signing checks passed before and after ZIP extraction and bundle files matched. Next use this app for the short M6.2 checks and export the log.
