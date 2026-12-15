@@ -48,6 +48,8 @@ Pinned upstream source evidence is in [docs/RESEARCH.md](docs/RESEARCH.md).
 - [x] M6.1 Reproducible `swift build -c release`, `swift test`, `scripts/build-macos.sh` with standard .app and optional ZIP, Info.plist usage descriptions, relevant entitlements, local ad-hoc signing. Document any missing notarization; never disable OS protections. Add installation/troubleshooting and third-party notices. Local bundle and ZIP verification, Finder launch, and MyWhoosh pairing with both controllers passed.
 - [ ] M6.2 Complete manual matrix in `docs/HARDWARE_TESTING.md`: brand-new pairing, right + and B, left minus, repeated restarts, right shift during left restart, held button, network disconnect/reconnect, Bluetooth off/on, sleep/wake, 60-minute ride, MyWhoosh-only resistance. Record commands, observed evidence, limitations and measurements. Do not claim completion unless all required actual-hardware gates pass.
 
+- [ ] M6.3 GitHub Actions (added by request). Build and test on Apple Silicon for pull requests and pushes to master. Verify local packaging, publish a versioned ZIP and SHA-256 checksum only on matching version tags, and show status badges in the README. Verify hosted CI and the first release separately.
+
 ## Execution policy
 M0.2 and M1.3/M2.3/M3.2/M4.3/M6.2 may require a human at the Mac; work on independent testable tasks while those are pending. Do not treat unverified dependencies as proven. Keep STATUS.md updated and use Git checkpoints. Finish the current small task and checkpoint before expanding scope. If hardware is unavailable, stop at a reproducible build and precise test instructions with remaining gates explicitly pending.
 

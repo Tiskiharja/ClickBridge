@@ -2,10 +2,12 @@
 set -euo pipefail
 
 make_zip=false
-usage='Usage: scripts/build-macos.sh [--zip] [-- SwiftPM options]'
+output_dir=''
+usage='Usage: scripts/build-macos.sh [--zip] [--output-dir DIR] [-- SwiftPM options]'
 while (( $# )); do
     case "$1" in
         --zip) make_zip=true ;;
+        --output-dir) output_dir=${2:?Missing output directory}; shift ;;
         -h|--help) printf '%s\n' "$usage"; exit 0 ;;
         --) shift; break ;;
         *) printf '%s\n' "$usage" >&2; exit 64 ;;
@@ -22,7 +24,11 @@ binary_dir=$(swift build "$@" -c release --show-bin-path)
 
 # Keep each build in its own directory to avoid replacing an app in use.
 mkdir -p "$project_dir/artifacts"
-output_dir=$(mktemp -d "$project_dir/artifacts/build.XXXXXX")
+if [[ -n "$output_dir" ]]; then
+    mkdir "$output_dir"
+else
+    output_dir=$(mktemp -d "$project_dir/artifacts/build.XXXXXX")
+fi
 app="$output_dir/ClickBridge.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 install -m 755 "$binary_dir/$product" "$app/Contents/MacOS/$product"
