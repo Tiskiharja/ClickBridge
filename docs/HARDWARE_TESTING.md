@@ -123,7 +123,7 @@ The two hour-long trials and short controls session are complete. Use the follow
 | --- | --- |
 | Client reconnect | After the ride, quit MyWhoosh with ClickBridge running. Check for **Waiting for MyWhoosh**. Tap a button while disconnected, reopen MyWhoosh and reconnect. Expect no replay and one shift on the next deliberate tap. |
 | Sleep and wake | With the bridge running and the ride ended, sleep the Mac, wake it, then wake the controllers. Check that they return to Ready, no phantom shift occurs and shifting works after reconnecting MyWhoosh. Note any manual steps. |
-| Menu and preferences | Stop and start from the bicycle menu, reopen the window, then quit from the menu. Relaunch and check the selected mode persisted and the bridge starts stopped. |
+| Menu and preferences | Stop and start from the chain-link (+/−) menu, reopen the window, then quit from the menu. Relaunch and check the selected mode persisted and the bridge starts stopped. |
 | Fresh setup | On a fresh tester account, follow the README. Check the right-only default, permission prompts, discovery and first shift. Record whether the controllers were previously paired or activated. |
 
 Bluetooth off/on passed in the CLI. Sleep/wake has simulated coverage.

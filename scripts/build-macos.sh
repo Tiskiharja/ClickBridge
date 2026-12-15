@@ -31,7 +31,8 @@ install -m 644 LICENSE THIRD_PARTY_NOTICES.md "$app/Contents/Resources"
 
 iconset="$output_dir/ClickBridge.iconset"
 mkdir "$iconset"
-swift scripts/app-icon.swift "$iconset"
+swiftc -parse-as-library Sources/ClickBridgeApp/ShiftMark.swift scripts/app-icon.swift -o "$output_dir/icon-generator"
+"$output_dir/icon-generator" "$iconset"
 icon=$(/usr/bin/plutil -extract CFBundleIconFile raw "$plist")
 /usr/bin/iconutil -c icns "$iconset" -o "$app/Contents/Resources/$icon"
 

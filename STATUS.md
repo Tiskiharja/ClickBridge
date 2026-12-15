@@ -26,3 +26,5 @@
 - M6.1 release build at `artifacts/build.sK8L6s/ClickBridge.app` includes timing and control changes. Strict signing checks passed before and after ZIP extraction and bundle files matched.
 
 - M6.2 short trial passed by rider report. Verified all 27 queued presses had paired releases (13 right +, 14 left −), median report-to-queue 0.052 ms, both test commands, one left restart and two controller reconnect cycles without losing the client. No right press fell within this restart window. Next check MyWhoosh reconnect, real sleep/wake, menu and preferences, and fresh setup. See the [checklist](docs/HARDWARE_TESTING.md#m62--remaining-checks).
+
+- M5.1/M6.1 menu bar and bundle share the chain link drawing. Light and dark 1× and 2× offscreen previews checked, all ten tests passed and all bundle PNGs matched the previous build. Release app in `artifacts/build.x7ydIz` and extracted ZIP passed strict signature checks. Next confirm the menu icon in the live menu bar.

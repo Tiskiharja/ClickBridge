@@ -24,8 +24,11 @@ struct ClickBridgeApplication: App {
         }
         .defaultSize(width: 520, height: 490)
 
-        MenuBarExtra("ClickBridge", systemImage: "bicycle") {
+        MenuBarExtra {
             BridgeMenu(model: delegate.model)
+        } label: {
+            Image(nsImage: ShiftMark.menuIcon)
+                .accessibilityLabel("ClickBridge")
         }
     }
 }

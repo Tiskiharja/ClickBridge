@@ -31,42 +31,24 @@ func render(_ pixels: Int) -> Data {
          CGColor(srgbRed: 0.035, green: 0.055, blue: 0.15, alpha: 1), from: CGPoint(x: 0, y: 924), to: CGPoint(x: 0, y: 100))
 
     context.translateBy(x: 512, y: 512)
-    context.rotate(by: .pi / 4)
-    let link = CGMutablePath()
-    link.move(to: CGPoint(x: -160, y: 168))
-    link.addCurve(to: CGPoint(x: 160, y: 168), control1: CGPoint(x: -40, y: 118),
-                  control2: CGPoint(x: 40, y: 118))
-    link.addArc(center: CGPoint(x: 230, y: 0), radius: 182,
-                startAngle: atan2(168, -70), endAngle: atan2(-168, -70), clockwise: true)
-    link.addCurve(to: CGPoint(x: -160, y: -168), control1: CGPoint(x: 40, y: -118),
-                  control2: CGPoint(x: -40, y: -118))
-    link.addArc(center: CGPoint(x: -230, y: 0), radius: 182,
-                startAngle: atan2(-168, 70), endAngle: atan2(168, 70), clockwise: true)
-    link.closeSubpath()
-    fill(link, CGColor(srgbRed: 0.08, green: 0.74, blue: 1, alpha: 1),
-         CGColor(srgbRed: 0.39, green: 1, blue: 0.76, alpha: 1),
-         from: CGPoint(x: -412, y: 0), to: CGPoint(x: 412, y: 0))
-
     context.setStrokeColor(CGColor(srgbRed: 0.04, green: 0.08, blue: 0.18, alpha: 1))
-    context.setLineCap(.round)
-    context.setLineWidth(pixels <= 32 ? 68 : 54)
-    for x in [-230, 230] {
-        context.saveGState()
-        context.translateBy(x: CGFloat(x), y: 0)
-        context.rotate(by: -.pi / 4)
-        context.strokeLineSegments(between: [CGPoint(x: -76, y: 0), CGPoint(x: 76, y: 0)])
-        if x > 0 {
-            context.strokeLineSegments(between: [CGPoint(x: 0, y: -76), CGPoint(x: 0, y: 76)])
-        }
-        context.restoreGState()
+    ShiftMark.draw(in: context, lineWidth: pixels <= 32 ? 68 : 54) { link in
+        fill(link, CGColor(srgbRed: 0.08, green: 0.74, blue: 1, alpha: 1),
+             CGColor(srgbRed: 0.39, green: 1, blue: 0.76, alpha: 1),
+             from: CGPoint(x: -412, y: 0), to: CGPoint(x: 412, y: 0))
     }
     return NSBitmapImageRep(cgImage: context.makeImage()!).representation(using: .png, properties: [:])!
 }
 
-for size in [16, 32, 128, 256, 512] {
-    for scale in [1, 2] {
-        let suffix = scale == 2 ? "@2x" : ""
-        let file = iconset.appendingPathComponent("icon_\(size)x\(size)\(suffix).png")
-        try render(size * scale).write(to: file)
+@main
+enum IconGenerator {
+    static func main() throws {
+        for size in [16, 32, 128, 256, 512] {
+            for scale in [1, 2] {
+                let suffix = scale == 2 ? "@2x" : ""
+                let file = iconset.appendingPathComponent("icon_\(size)x\(size)\(suffix).png")
+                try render(size * scale).write(to: file)
+            }
+        }
     }
 }
