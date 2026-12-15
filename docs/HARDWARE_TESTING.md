@@ -113,6 +113,23 @@ The individual shift test controls, reconnect controls, left restart display, an
 
 Build the app with `scripts/build-macos.sh --zip`. Quit any existing ClickBridge instance, then double-click the generated `ClickBridge.app` in Finder. Expect the ClickBridge window and menu-bar item. Click **Start Bridge**, allow Bluetooth and local network access if prompted, wake the right controller, and pair ClickBridge under **OpenBikeControl** in MyWhoosh. Allow MyWhoosh local network access if prompted. Verify the app shows the controller as ready and one physical shift changes the displayed gear. Use **Stop Bridge** in the menu bar, then quit the app. Record any launch or permission problems and whether MyWhoosh paired.
 
+## M6.2 — Remaining checks
+
+The two hour-long trials are complete. Use a short session for the remaining observations. Record macOS and MyWhoosh versions, mode, outcomes and any recovery steps. Export the log before quitting. Only report observations you could check directly.
+
+| Check | Action and expected result |
+| --- | --- |
+| Shift controls | Away from gear limits, use **Test Up** and **Test Down**. Each should move the displayed gear by one step. |
+| Left restart | Watch the countdown and last reset time. During a restart, confirm right **+** changes the displayed gear. After left reaches Ready, confirm **−** shifts down. |
+| Controller controls | Try **Disconnect Controllers**, **Scan & Connect**, then **Reset Connections**. Check that MyWhoosh stays connected and shifting resumes after readiness. |
+| Trainer control | Confirm MyWhoosh lists the trainer as controllable and ClickBridge under OpenBikeControl. Stop ClickBridge during a ride and confirm MyWhoosh retains trainer control and responds to a grade change. Restart ClickBridge and reconnect before the next check. |
+| Client reconnect | After the ride, quit MyWhoosh with ClickBridge running. Check for **Waiting for MyWhoosh**. Tap a button while disconnected, reopen MyWhoosh and reconnect. Expect no replay and one shift on the next deliberate tap. |
+| Sleep and wake | With the bridge running and the ride ended, sleep the Mac, wake it, then wake the controllers. Check that they return to Ready, no phantom shift occurs and shifting works after reconnecting MyWhoosh. Note any manual steps. |
+| Menu and preferences | Stop and start from the bicycle menu, reopen the window, then quit from the menu. Relaunch and check the selected mode persisted and the bridge starts stopped. |
+| Fresh setup | On a fresh tester account, follow the README. Check the right-only default, permission prompts, discovery and first shift. Record whether the controllers were previously paired or activated. |
+
+Bluetooth off/on passed in the CLI. Sleep/wake has simulated coverage. The logs show right input during left restarts, but cannot confirm the displayed gear or trainer resistance. Existing timestamps also cannot establish physical button-to-message latency. Measure that separately, distinguishing software processing time from the physical press.
+
 ## Offline verification
 
 The shared fixture tables can also run without an XCTest installation:
