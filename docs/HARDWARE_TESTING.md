@@ -79,7 +79,7 @@ Start with two or three restart cycles before attempting the 60-minute ride. The
 | 1 | 52.50 s | 0.16 s | 3.90 s | 9.69 s |
 | 2 | 52.50 s | 0.18 s | 5.37 s | Trial stopped while awaiting input |
 
-The first left input report arrived 5.79 seconds after the new handshake. Input readiness depends on when a valid report arrives. Button-to-message latency and operation without recent Zwift activation remain unverified.
+The first left input report arrived 5.79 seconds after the new handshake. Input readiness depends on when a valid report arrives. The rider confirmed that neither controller was ever activated through Zwift and that Zwift was absent from the test Mac. Button-to-message latency remains unverified.
 
 1. Quit the old ClickBridge process and any other app connected to the controllers. To test operation without manual activation, leave Zwift closed and note if the controllers were recently activated there.
 2. Build and start the dual-controller bridge:
@@ -97,6 +97,8 @@ The first left input report arrived 5.79 seconds after the new handshake. Input 
 ## M5 — macOS control window
 
 The rider completed a 60-minute right-only ride in the SwiftUI app and reported that it worked as expected. Log export succeeded. The export held the latest 150 entries, all from a 36-minute span of repeated right-controller discovery timeouts and reconnect attempts. That window contained no shift or readiness entries. The rider confirmed the ride had already ended when the retries began. ClickBridge was left open while the bike was removed from the trainer and the rider cleaned up. The app now groups consecutive discovery timeouts per side so an extended retry loop uses one entry with a count and most recent occurrence.
+
+The December 15 dual-controller app session worked like the preceding CLI tests by rider report. The bounded export covered the last 10 minutes and 8 seconds of logged events. It recorded 10 left restarts followed by completed Bluetooth handshakes, 22 right + presses and 26 left − presses. Right + events arrived during two left reconnects. The log shows the OpenBikeControl client count dropping to zero after the last recorded button press. One more left restart followed. The export does not identify why the client disconnected.
 
 The individual shift test controls, reconnect controls, left restart display, and menu-bar shutdown still need specific verification.
 

@@ -21,8 +21,8 @@ To try both controllers, stop the bridge and select **Both with left restart** b
 
 ## Project status
 
-ClickBridge is an early **build-from-source preview**. A 60-minute right-only ride passed in the macOS app. A separate 60-minute ride with both controllers passed using the diagnostic CLI, with occasional missed first taps on the left after reconnect. The MyWhoosh integration was tested with version 6.3.0.
+ClickBridge is an early **build-from-source preview**. A 60-minute right-only ride passed in the macOS app. Both controllers worked in the macOS app and on a separate 60-minute CLI ride. The CLI ride had occasional missed first taps on the left after reconnect. The MyWhoosh integration was tested with version 6.3.0.
 
-A downloadable macOS app is planned. The app’s left-restart display and some controls still need hands-on testing. Operation without recent Zwift activation is also unverified. If you try ClickBridge, share your macOS and MyWhoosh versions, which mode you used, and what worked or failed. The app’s **Export Log** button can help with troubleshooting. [Hardware testing guide](docs/HARDWARE_TESTING.md)
+A downloadable macOS app is planned. The app’s left-restart display and some controls still need hands-on testing. These rides used controllers that had never been activated through Zwift. If you try ClickBridge, share your macOS and MyWhoosh versions, which mode you used, and what worked or failed. The app’s **Export Log** button can help with troubleshooting. [Hardware testing guide](docs/HARDWARE_TESTING.md)
 
 ClickBridge is [MIT licensed](LICENSE). See the [third-party notices](THIRD_PARTY_NOTICES.md) for upstream credits.
