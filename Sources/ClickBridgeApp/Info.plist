@@ -6,6 +6,8 @@
     <string>org.clickbridge.app</string>
     <key>CFBundleName</key>
     <string>ClickBridge</string>
+    <key>CFBundleIconFile</key>
+    <string>ClickBridge.icns</string>
     <key>CFBundleExecutable</key>
     <string>clickbridge-app</string>
     <key>CFBundlePackageType</key>

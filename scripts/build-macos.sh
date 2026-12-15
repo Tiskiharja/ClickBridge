@@ -29,6 +29,12 @@ install -m 755 "$binary_dir/$product" "$app/Contents/MacOS/$product"
 install -m 644 "$plist" "$app/Contents/Info.plist"
 install -m 644 LICENSE THIRD_PARTY_NOTICES.md "$app/Contents/Resources"
 
+iconset="$output_dir/ClickBridge.iconset"
+mkdir "$iconset"
+swift scripts/app-icon.swift "$iconset"
+icon=$(/usr/bin/plutil -extract CFBundleIconFile raw "$plist")
+/usr/bin/iconutil -c icns "$iconset" -o "$app/Contents/Resources/$icon"
+
 /usr/bin/plutil -lint "$app/Contents/Info.plist"
 /usr/bin/codesign --force --sign - "$app"
 /usr/bin/codesign --verify --strict --verbose=2 "$app"
