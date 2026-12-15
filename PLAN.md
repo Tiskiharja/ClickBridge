@@ -45,7 +45,7 @@ Pinned upstream source evidence is in [docs/RESEARCH.md](docs/RESEARCH.md).
 - [ ] M5.2 Structured sanitized logs, optional raw hex, permission descriptions, backoff and cleanup. Handle Bluetooth off/on, network reconnect, sleep/wake, and shutdown. Tests for duplicates and stale events.
 
 ## M6 — Packaging and release
-- [ ] M6.1 Reproducible `swift build -c release`, `swift test`, `scripts/build-macos.sh` with standard .app and optional ZIP, Info.plist usage descriptions, relevant entitlements, local ad-hoc signing. Document any missing notarization; never disable OS protections. Add installation/troubleshooting and third-party notices. Local bundle and ZIP verification passed. Finder launch and pairing from the bundle remain pending.
+- [x] M6.1 Reproducible `swift build -c release`, `swift test`, `scripts/build-macos.sh` with standard .app and optional ZIP, Info.plist usage descriptions, relevant entitlements, local ad-hoc signing. Document any missing notarization; never disable OS protections. Add installation/troubleshooting and third-party notices. Local bundle and ZIP verification, Finder launch, and MyWhoosh pairing with both controllers passed.
 - [ ] M6.2 Complete manual matrix in `docs/HARDWARE_TESTING.md`: brand-new pairing, right + and B, left minus, repeated restarts, right shift during left restart, held button, network disconnect/reconnect, Bluetooth off/on, sleep/wake, 60-minute ride, MyWhoosh-only resistance. Record commands, observed evidence, limitations and measurements. Do not claim completion unless all required actual-hardware gates pass.
 
 ## Execution policy

@@ -33,6 +33,6 @@ Open the printed `ClickBridge.app` path in Finder. Omit `--zip` if you only need
 
 ClickBridge is an early **build-from-source preview**. A 60-minute right-only ride passed in the macOS app. Both controllers worked in the macOS app and on a separate 60-minute CLI ride. The CLI ride had occasional missed first taps on the left after reconnect. The MyWhoosh integration was tested with version 6.3.0.
 
-A local app bundle can be built from source. First launch from the bundle and a distribution build are pending. The app’s left-restart display and some controls still need hands-on testing. These rides used controllers that had never been activated through Zwift. If you try ClickBridge, share your macOS and MyWhoosh versions, which mode you used, and what worked or failed. The app’s **Export Log** button can help with troubleshooting. [Hardware testing guide](docs/HARDWARE_TESTING.md)
+The locally built app opened in Finder and worked with both controllers on the test Mac. A notarized distribution build is pending. The app’s left-restart display and some controls still need hands-on testing. These rides used controllers that had never been activated through Zwift. If you try ClickBridge, share your macOS and MyWhoosh versions, which mode you used, and what worked or failed. The app’s **Export Log** button can help with troubleshooting. [Hardware testing guide](docs/HARDWARE_TESTING.md)
 
 ClickBridge is [MIT licensed](LICENSE). See the [third-party notices](THIRD_PARTY_NOTICES.md) for upstream credits.

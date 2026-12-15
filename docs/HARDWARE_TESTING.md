@@ -109,6 +109,8 @@ The individual shift test controls, reconnect controls, left restart display, an
 
 ## M6 — Packaged app first launch
 
+**Passed on the test Mac.** The rider opened the packaged app from Finder and exported a log. The export shows MyWhoosh connecting and advertising capabilities, both controllers reaching Ready in scheduled left-restart mode, and three paired press/release events each for left − and right +. The rider reported that shifting worked. The export contains no scheduled restart.
+
 Build the app with `scripts/build-macos.sh --zip`. Quit any existing ClickBridge instance, then double-click the generated `ClickBridge.app` in Finder. Expect the ClickBridge window and menu-bar item. Click **Start Bridge**, allow Bluetooth and local network access if prompted, wake the right controller, and pair ClickBridge under **OpenBikeControl** in MyWhoosh. Allow MyWhoosh local network access if prompted. Verify the app shows the controller as ready and one physical shift changes the displayed gear. Use **Stop Bridge** in the menu bar, then quit the app. Record any launch or permission problems and whether MyWhoosh paired.
 
 ## Offline verification
