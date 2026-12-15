@@ -29,4 +29,6 @@
 
 - M5.1/M6.1 menu bar and bundle share the chain link drawing. Light and dark 1× and 2× offscreen previews checked, all ten tests passed and all bundle PNGs matched the previous build. Release app in `artifacts/build.x7ydIz` and extracted ZIP passed strict signature checks. Next confirm the menu icon in the live menu bar.
 
-- M6.3 local checks passed with scripts/check-macos.sh v0.1.0. All ten XCTest cases, TCP smoke, release build, extracted app signature and contents, arm64 and SHA-256 verified. Five invalid tags rejected. Next wire up GitHub Actions.
+- M6.3 local checks passed with scripts/check-macos.sh v0.1.0. All ten XCTest cases, TCP smoke, release build, extracted app signature and contents, arm64 and SHA-256 verified. Five invalid tags rejected. Developer ID and notarization deferred by user.
+
+- M6.3 workflow and badges implemented. Parsed YAML, verified all pinned action inputs and checked shell syntax. The extracted branch step passed on Xcode 27.3. A mock gh received the correct tagged release arguments and a corrupted ZIP stopped publication. No push, tag or release made. Next verify the hosted run after the owner pushes master, then check the first release when the owner pushes a matching new tag.

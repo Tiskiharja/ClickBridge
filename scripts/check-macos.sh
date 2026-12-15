@@ -38,3 +38,6 @@ cp ../build/ClickBridge.zip "$zip"
 shasum -a 256 "$zip" > "$zip.sha256"
 shasum -a 256 -c "$zip.sha256"
 echo "Verified assets in $PWD"
+if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+    echo "release_dir=$PWD" >> "$GITHUB_OUTPUT"
+fi

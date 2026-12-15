@@ -93,3 +93,7 @@ The rider confirmed that all 75 timeout/reconnect pairs in the export occurred a
 ## D024 — Package local test builds as standard macOS apps
 
 Use the SwiftPM release executable and the app’s existing permission metadata to assemble a Finder-launchable bundle for the build Mac’s architecture. Include the license and third-party notices in the sealed resources. Ad-hoc signing supplies a local signature without signing credentials. Each build goes into a fresh directory, with an optional ZIP. A distributed, notarized release is a separate step.
+
+## D025 — Check builds on macOS and publish only new version tags
+
+Use the same check script locally and on the GitHub-hosted Apple Silicon runner. Keep source checkout and builds read-only. Only the separate release job receives repository write access. It downloads the verified ZIP and checksum without checking out or running project code. Require the tag to match the app version and use GitHub’s built-in token. Developer ID signing and notarization are deferred. The workflow pins GitHub’s MIT-licensed checkout, upload-artifact and download-artifact actions to verified commit SHAs.
