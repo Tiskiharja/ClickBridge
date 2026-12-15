@@ -51,7 +51,7 @@ Follow-up runs identified type `0x00` at stream offset 32 after app capabilities
 
 The user confirmed that physical right `+` and `B` each changed the displayed gear by one in the expected direction. A multi-second hold yielded one shift, and `A` had no gear effect. The right BLE link briefly dropped, then returned to `ready` after the user pressed a button. The terminal showed no OpenBikeControl disconnect during that interval and later showed new right-button events. The trace does not identify the cause of the BLE drop or the trainer's pairing state.
 
-The automated test sent synthetic BLE reports through the production router and received the expected up and down records over local TCP. The bridge only connects to identified Click V2 controllers and sends OpenBikeControl button states. The separate trainer-control observation remains to be recorded.
+The automated test sent synthetic BLE reports through the production router and received the expected up and down records over local TCP. The bridge only connects to identified Click V2 controllers and sends OpenBikeControl button states. The rider reported that the follow-up check passed when stopping ClickBridge. MyWhoosh retained trainer control. ClickBridge does not log trainer state.
 
 1. Stop the synthetic diagnostic and any other app connected to the Click V2. Build and start the bridge:
 
@@ -100,7 +100,9 @@ The rider completed a 60-minute right-only ride in the SwiftUI app and reported 
 
 The December 15 dual-controller app session worked like the preceding CLI tests by rider report. The bounded export covered the last 10 minutes and 8 seconds of logged events. It recorded 10 left restarts followed by completed Bluetooth handshakes, 22 right + presses and 26 left − presses. Right + events arrived during two left reconnects. The rider confirmed MyWhoosh was closed after the ride, which accounts for the final OpenBikeControl disconnect. One more left restart followed.
 
-The individual shift test controls, reconnect controls, left restart display, and menu-bar shutdown still need specific verification.
+The rider reported that the December 15 short test passed, including the countdown, test shifts and controller controls. The 114-entry export spans 4 min 46 s. It records both test commands, one scheduled left restart with recovery in about five seconds, and two controller disconnect and scan cycles. Both controllers returned to Ready and sent shifts after each cycle. The OpenBikeControl client stayed connected until the bridge stopped.
+
+The rider reported success on the right-shift check. The export shows right presses before and after the scheduled restart, with none during the five-second interruption. A right press during an actual interruption was logged on earlier rides. To verify the exact overlap, tap right **+** while the left says **Reconnecting** and note the displayed gear change.
 
 1. Stop the diagnostic CLI before starting the app so both instances do not try to connect to the controllers. After the native build, run `.build/debug/clickbridge-app`.
 2. Check that the **Right only** mode initially appears on a fresh install. Click **Start Bridge**, allow Bluetooth and local network access if prompted, wake the controller and pair ClickBridge in MyWhoosh. Verify that the device and network labels reflect readiness and connection.
@@ -115,22 +117,20 @@ Build the app with `scripts/build-macos.sh --zip`. Quit any existing ClickBridge
 
 ## M6.2 — Remaining checks
 
-The two hour-long trials are complete. Use a short session for the remaining observations. Record macOS and MyWhoosh versions, mode, outcomes and any recovery steps. Export the log before quitting. Only report observations you could check directly.
+The two hour-long trials and short controls session are complete. Use the following checks for remaining recovery and setup coverage. Record macOS and MyWhoosh versions, mode, outcomes and any recovery steps. Export the log before quitting. Only report observations you could check directly.
 
 | Check | Action and expected result |
 | --- | --- |
-| Shift controls | Away from gear limits, use **Test Up** and **Test Down**. Each should move the displayed gear by one step. |
-| Left restart | Watch the countdown and last reset time. During a restart, confirm right **+** changes the displayed gear. After left reaches Ready, confirm **−** shifts down. |
-| Controller controls | Try **Disconnect Controllers**, **Scan & Connect**, then **Reset Connections**. Check that MyWhoosh stays connected and shifting resumes after readiness. |
-| Trainer control | Confirm MyWhoosh lists the trainer as controllable and ClickBridge under OpenBikeControl. Stop ClickBridge during a ride and confirm MyWhoosh retains trainer control and responds to a grade change. Restart ClickBridge and reconnect before the next check. |
 | Client reconnect | After the ride, quit MyWhoosh with ClickBridge running. Check for **Waiting for MyWhoosh**. Tap a button while disconnected, reopen MyWhoosh and reconnect. Expect no replay and one shift on the next deliberate tap. |
 | Sleep and wake | With the bridge running and the ride ended, sleep the Mac, wake it, then wake the controllers. Check that they return to Ready, no phantom shift occurs and shifting works after reconnecting MyWhoosh. Note any manual steps. |
 | Menu and preferences | Stop and start from the bicycle menu, reopen the window, then quit from the menu. Relaunch and check the selected mode persisted and the bridge starts stopped. |
 | Fresh setup | On a fresh tester account, follow the README. Check the right-only default, permission prompts, discovery and first shift. Record whether the controllers were previously paired or activated. |
 
-Bluetooth off/on passed in the CLI. Sleep/wake has simulated coverage. The logs show right input during left restarts, but cannot confirm the displayed gear or trainer resistance.
+Bluetooth off/on passed in the CLI. Sleep/wake has simulated coverage.
 
 ### Shift timing
+
+The short test recorded 13 right **+** and 14 left **−** presses. All 27 had a matching release and a queued shift. The median processing time was 0.052 ms, with a range of 0.037–0.336 ms. The two on-screen test commands are excluded.
 
 With MyWhoosh connected and controllers Ready, alternate several right **+** and left **−** or right **B** taps. Export the log promptly (150 entries retained). Look for entries such as `Right + press (report to queue 1.234 ms)`. The example value is illustrative. Only presses that queue a shift for at least one client get a timing. The CLI prints the same interval in seconds.
 
