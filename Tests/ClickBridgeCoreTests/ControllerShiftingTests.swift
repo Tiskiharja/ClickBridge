@@ -13,8 +13,10 @@ final class ControllerWireFixture {
         case unexpectedStatus(Data?)
         case unexpectedShifts(Data?)
         case unexpectedPowerState
+        case unexpectedTiming
     }
 
+    private var timings: [Duration] = []
     private let right = SessionFixture(side: .right)
     private let left = SessionFixture(side: .left, leftMode: .scheduledRestart)
     private let notifications = NotificationCenter()
@@ -37,7 +39,9 @@ final class ControllerWireFixture {
         }
         self.server = server
         for controller in [right, left] {
-            controller.onEvent = { [weak server] event in server?.routeShift(event) }
+            controller.onEvent = { [weak self, weak server] event in
+                server?.routeShift(event) { self?.timings.append($0) }
+            }
         }
         let powerObserver = ClickBluetoothPowerObserver(center: notifications, connect: { [weak self] in
             guard let self else { return }
@@ -129,6 +133,11 @@ final class ControllerWireFixture {
         right.buttons(.rightPlus)
         right.buttons()
 
+        // Seven press frames, excluding offline, unassigned, duplicate and overlapping presses.
+        guard timings.count == 7, timings.allSatisfy({ $0 >= .zero }) else {
+            finish(.failure(Failure.unexpectedTiming))
+            return
+        }
         let expected = Data([
             1, 1, 1, 1, 1, 0, // A right + press/release, with its duplicate suppressed.
             1, 2, 1, 1, 2, 0, // Right B, released when Bluetooth disconnects.

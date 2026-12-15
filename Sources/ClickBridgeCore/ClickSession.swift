@@ -41,6 +41,8 @@ public struct ClickEvent: Equatable, Sendable {
     public let phase: Phase
     /// Elapsed monotonic time since the bridge clock was created.
     public let timestamp: Duration
+    /// Start of report processing. Disconnect cleanup has no incoming report.
+    let reportStart: ContinuousClock.Instant?
 }
 
 protocol ClickClock {
@@ -123,6 +125,7 @@ final class ClickSession {
             fail(.lostControl)
             return
         }
+        let reportStart = ContinuousClock.now
         guard let notification = ClickNotification(data) else { return }
         let current = notification.pressed.filter { $0.side == side }
         guard let previous = observed else {
@@ -136,8 +139,8 @@ final class ClickSession {
         observed = current
         reported.subtract(releases)
         reported.formUnion(presses)
-        emit(releases, phase: .release)
-        emit(presses, phase: .press)
+        emit(releases, phase: .release, reportStart: reportStart)
+        emit(presses, phase: .press, reportStart: reportStart)
     }
 
     func fail(_ error: ClickConnectionError) {
@@ -187,11 +190,12 @@ final class ClickSession {
         emit(releases, phase: .release)
     }
 
-    private func emit(_ buttons: Set<ClickButton>, phase: ClickEvent.Phase) {
+    private func emit(_ buttons: Set<ClickButton>, phase: ClickEvent.Phase, reportStart: ContinuousClock.Instant? = nil) {
         guard !buttons.isEmpty else { return }
         let timestamp = clock.now
         for button in ClickButton.allCases where buttons.contains(button) {
-            onEvent(ClickEvent(side: side, button: button, phase: phase, timestamp: timestamp))
+            onEvent(ClickEvent(side: side, button: button, phase: phase, timestamp: timestamp,
+                               reportStart: reportStart))
         }
     }
 }

@@ -71,8 +71,10 @@ final class OpenBikeControlDiagnostic {
         }, onState: { side, state in
             print("\(side.rawValue): \(state) at \(origin.duration(to: .now))")
         }, onEvent: { [weak self] event in
+            var elapsed: Duration?
+            self?.server.routeShift(event) { elapsed = $0 }
             reportClickEvent(event)
-            self?.server.routeShift(event)
+            if let elapsed { print("Report to queue: \(elapsed)") }
         })
         let bluetoothPower = ClickBluetoothPowerObserver(bluetooth: bluetooth)
         self.bluetoothPower = bluetoothPower

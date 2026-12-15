@@ -128,7 +128,13 @@ The two hour-long trials are complete. Use a short session for the remaining obs
 | Menu and preferences | Stop and start from the bicycle menu, reopen the window, then quit from the menu. Relaunch and check the selected mode persisted and the bridge starts stopped. |
 | Fresh setup | On a fresh tester account, follow the README. Check the right-only default, permission prompts, discovery and first shift. Record whether the controllers were previously paired or activated. |
 
-Bluetooth off/on passed in the CLI. Sleep/wake has simulated coverage. The logs show right input during left restarts, but cannot confirm the displayed gear or trainer resistance. Existing timestamps also cannot establish physical button-to-message latency. Measure that separately, distinguishing software processing time from the physical press.
+Bluetooth off/on passed in the CLI. Sleep/wake has simulated coverage. The logs show right input during left restarts, but cannot confirm the displayed gear or trainer resistance.
+
+### Shift timing
+
+With MyWhoosh connected and controllers Ready, alternate several right **+** and left **−** or right **B** taps. Export the log promptly (150 entries retained). Look for entries such as `Right + press (report to queue 1.234 ms)`. The example value is illustrative. Only presses that queue a shift for at least one client get a timing. The CLI prints the same interval in seconds.
+
+Timing begins just before decoding a Bluetooth report and ends after queuing the shift with Network.framework. It excludes controller and Bluetooth transit time, network delivery and MyWhoosh processing. It cannot establish physical button-to-message latency or confirm a gear change.
 
 ## Offline verification
 

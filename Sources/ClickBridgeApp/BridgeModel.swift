@@ -125,8 +125,9 @@ final class BridgeModel: ObservableObject {
         }, onState: { [weak self] side, state in
             self?.receive(state, from: side)
         }, onEvent: { [weak self, weak server] event in
-            self?.receive(event)
-            server?.routeShift(event)
+            var elapsed: Duration?
+            server?.routeShift(event) { elapsed = $0 }
+            self?.receive(event, elapsed: elapsed)
         })
         let observer = ClickBluetoothPowerObserver(bluetooth: bluetooth)
         bluetoothPower = observer
@@ -210,7 +211,7 @@ final class BridgeModel: ObservableObject {
         }
     }
 
-    private func receive(_ event: ClickEvent) {
+    func receive(_ event: ClickEvent, elapsed: Duration?) {
         let button: String
         switch event.button {
         case .rightPlus: button = "+"
@@ -219,7 +220,12 @@ final class BridgeModel: ObservableObject {
         }
         let label = "\(event.side.rawValue.capitalized) \(button)"
         if event.phase == .press { lastButton = label }
-        record("\(label) \(event.phase.rawValue)")
+        let timing = elapsed.map { duration in
+            let parts = duration.components
+            let ms = Double(parts.seconds) * 1000 + Double(parts.attoseconds) / 1e15
+            return String(format: " (report to queue %.3f ms)", locale: Locale(identifier: "en_US_POSIX"), ms)
+        } ?? ""
+        record("\(label) \(event.phase.rawValue)\(timing)")
     }
 
     private func receive(_ event: OpenBikeControlServer.Event) {

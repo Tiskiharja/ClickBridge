@@ -17,4 +17,6 @@
 
 - M6.1 bundle icon added. Inspected 16, 32 and 256 px previews. The release app in `artifacts/build.rVuFag` and extracted ZIP passed strict signing checks. The declared icon matched the preview ICNS. Six XCTest cases passed. Run packaging outside the Codex sandbox for iconutil. Finder appearance remains to be confirmed.
 
-- M6.2 audit after `e8d595d`. All six XCTest cases passed. The three local exports are ignored and preserved. See [remaining checks](docs/HARDWARE_TESTING.md#m62--remaining-checks) for the short hardware session and fresh setup. No repeat endurance ride needed. Next engineering work is M4.3 latency measurement. Event timestamps alone cannot establish physical press-to-message time. M5.2 optional raw hex remains unimplemented.
+- M6.2 audit after `e8d595d`. All six XCTest cases passed. The three local exports are ignored and preserved. See [remaining checks](docs/HARDWARE_TESTING.md#m62--remaining-checks) for the short hardware session and fresh setup. No repeat endurance ride needed. Event timestamps alone cannot establish physical press-to-message time. M5.2 optional raw hex remains unimplemented.
+
+- M4.3 software timing implemented in the app and CLI. Seven XCTest cases passed, including seven queued presses on loopback and timing export formatting. Next collect a short app log on hardware. Physical press latency remains unmeasured.
