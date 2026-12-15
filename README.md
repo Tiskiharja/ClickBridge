@@ -19,10 +19,20 @@ You’ll need macOS 14 or later, Xcode with first-launch setup completed, MyWhoo
 
 To try both controllers, stop the bridge and select **Both with left restart** before starting again. Left **−** shifts down. The left controller restarts periodically, and its first tap after reconnect can be used to establish button state.
 
+## Build a macOS app bundle
+
+From the repository, run:
+
+```sh
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer scripts/build-macos.sh --zip
+```
+
+Open the printed `ClickBridge.app` path in Finder. Omit `--zip` if you only need the app. Each build goes into a new folder under `artifacts/` and targets the architecture of the build Mac. The script ad-hoc signs the app for local testing. The result is unnotarized. For a first tester, use the build-from-source instructions above if macOS blocks a downloaded copy.
+
 ## Project status
 
 ClickBridge is an early **build-from-source preview**. A 60-minute right-only ride passed in the macOS app. Both controllers worked in the macOS app and on a separate 60-minute CLI ride. The CLI ride had occasional missed first taps on the left after reconnect. The MyWhoosh integration was tested with version 6.3.0.
 
-A downloadable macOS app is planned. The app’s left-restart display and some controls still need hands-on testing. These rides used controllers that had never been activated through Zwift. If you try ClickBridge, share your macOS and MyWhoosh versions, which mode you used, and what worked or failed. The app’s **Export Log** button can help with troubleshooting. [Hardware testing guide](docs/HARDWARE_TESTING.md)
+A local app bundle can be built from source. First launch from the bundle and a distribution build are pending. The app’s left-restart display and some controls still need hands-on testing. These rides used controllers that had never been activated through Zwift. If you try ClickBridge, share your macOS and MyWhoosh versions, which mode you used, and what worked or failed. The app’s **Export Log** button can help with troubleshooting. [Hardware testing guide](docs/HARDWARE_TESTING.md)
 
 ClickBridge is [MIT licensed](LICENSE). See the [third-party notices](THIRD_PARTY_NOTICES.md) for upstream credits.

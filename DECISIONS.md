@@ -89,3 +89,7 @@ The 60-minute trial was usable with occasional missed first taps on left −. Th
 ## D023 — Group repeated discovery timeouts in the app log
 
 The rider confirmed that all 75 timeout/reconnect pairs in the export occurred after the right-only ride, while the app was open during cleanup. The retries filled the 150-entry history. Group consecutive discovery timeouts by controller, keeping the initial timestamp, retry count and latest occurrence. A different controller state ends the group, except for the automatic reconnect state between retries. Test that an earlier readiness event survives the same 75 retries.
+
+## D024 — Package local test builds as standard macOS apps
+
+Use the SwiftPM release executable and the app’s existing permission metadata to assemble a Finder-launchable bundle for the build Mac’s architecture. Include the license and third-party notices in the sealed resources. Ad-hoc signing supplies a local signature without signing credentials. Each build goes into a fresh directory, with an optional ZIP. A distributed, notarized release is a separate step.

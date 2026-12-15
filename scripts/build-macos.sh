@@ -1,0 +1,41 @@
+#!/bin/bash
+set -euo pipefail
+
+make_zip=false
+usage='Usage: scripts/build-macos.sh [--zip] [-- SwiftPM options]'
+while (( $# )); do
+    case "$1" in
+        --zip) make_zip=true ;;
+        -h|--help) printf '%s\n' "$usage"; exit 0 ;;
+        --) shift; break ;;
+        *) printf '%s\n' "$usage" >&2; exit 64 ;;
+    esac
+    shift
+done
+
+cd -- "$(dirname -- "$0")/.."
+project_dir=$(pwd -P)
+plist="$project_dir/Sources/ClickBridgeApp/Info.plist"
+product=$(/usr/bin/plutil -extract CFBundleExecutable raw "$plist")
+swift build "$@" -c release --product "$product"
+binary_dir=$(swift build "$@" -c release --show-bin-path)
+
+# Keep each build in its own directory to avoid replacing an app in use.
+mkdir -p "$project_dir/artifacts"
+output_dir=$(mktemp -d "$project_dir/artifacts/build.XXXXXX")
+app="$output_dir/ClickBridge.app"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+install -m 755 "$binary_dir/$product" "$app/Contents/MacOS/$product"
+install -m 644 "$plist" "$app/Contents/Info.plist"
+install -m 644 LICENSE THIRD_PARTY_NOTICES.md "$app/Contents/Resources"
+
+/usr/bin/plutil -lint "$app/Contents/Info.plist"
+/usr/bin/codesign --force --sign - "$app"
+/usr/bin/codesign --verify --strict --verbose=2 "$app"
+printf 'App: %s\n' "$app"
+
+if "$make_zip"; then
+    archive="$output_dir/ClickBridge.zip"
+    /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$app" "$archive"
+    printf 'ZIP: %s\n' "$archive"
+fi

@@ -107,6 +107,10 @@ The individual shift test controls, reconnect controls, left restart display, an
 3. Test **Test Up**, **Test Down**, **Disconnect Controllers**, and **Scan & Connect**. The controller controls should leave the MyWhoosh connection active. To change mode, stop the bridge first. In the scheduled restart mode, check the countdown and last reset request during a left restart.
 4. Use **Export Log** and verify that the file contains only status and button events, with no controller identifiers or packet payloads. Stop the bridge from the menu bar, then quit the app.
 
+## M6 — Packaged app first launch
+
+Build the app with `scripts/build-macos.sh --zip`. Quit any existing ClickBridge instance, then double-click the generated `ClickBridge.app` in Finder. Expect the ClickBridge window and menu-bar item. Click **Start Bridge**, allow Bluetooth and local network access if prompted, wake the right controller, and pair ClickBridge under **OpenBikeControl** in MyWhoosh. Allow MyWhoosh local network access if prompted. Verify the app shows the controller as ready and one physical shift changes the displayed gear. Use **Stop Bridge** in the menu bar, then quit the app. Record any launch or permission problems and whether MyWhoosh paired.
+
 ## Offline verification
 
 The shared fixture tables can also run without an XCTest installation:
