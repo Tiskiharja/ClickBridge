@@ -46,6 +46,15 @@ struct BridgeLogEntry: Identifiable {
     }
 }
 
+protocol BridgeServer: AnyObject {
+    func start(advertise: Bool) throws
+    func stop()
+    @discardableResult func button(_ shift: OpenBikeControlShift, pressed: Bool) -> Int
+    @discardableResult func routeShift(_ event: ClickEvent, onQueuedPress: (Duration) -> Void) -> Int?
+}
+
+extension OpenBikeControlServer: BridgeServer {}
+
 @MainActor
 final class BridgeModel: ObservableObject {
     @Published var mode: BridgeMode {
@@ -66,12 +75,19 @@ final class BridgeModel: ObservableObject {
     @Published var exportingLog = false
 
     private let defaults: UserDefaults
-    private var server: OpenBikeControlServer?
+    typealias ServerFactory = (UUID, @escaping (OpenBikeControlServer.Event) -> Void) -> BridgeServer
+    private let makeServer: ServerFactory
+    private let makeObserver: (ClickBluetooth) -> ClickBluetoothPowerObserver
+    private var server: BridgeServer?
     private var bluetoothPower: ClickBluetoothPowerObserver?
     private var release: DispatchWorkItem?
     private var discoveryTimeoutEntries: [ClickSide: UUID] = [:]
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard,
+         makeServer: @escaping ServerFactory = { OpenBikeControlServer(id: $0, onEvent: $1) },
+         makeObserver: @escaping (ClickBluetooth) -> ClickBluetoothPowerObserver = ClickBluetoothPowerObserver.init(bluetooth:)) {
+        self.makeServer = makeServer
+        self.makeObserver = makeObserver
         self.defaults = defaults
         mode = defaults.string(forKey: "bridgeMode").flatMap(BridgeMode.init(rawValue:)) ?? .rightOnly
     }
@@ -87,9 +103,9 @@ final class BridgeModel: ObservableObject {
         let id = saved ?? UUID()
         if saved == nil { defaults.set(id.uuidString, forKey: key) }
 
-        let server = OpenBikeControlServer(id: id) { [weak self] event in self?.receive(event) }
+        let server = makeServer(id) { [weak self] event in self?.receive(event) }
         do {
-            try server.start()
+            try server.start(advertise: true)
             self.server = server
             running = true
             networkStatus = "Starting"
@@ -129,7 +145,7 @@ final class BridgeModel: ObservableObject {
             server?.routeShift(event) { elapsed = $0 }
             self?.receive(event, elapsed: elapsed)
         })
-        let observer = ClickBluetoothPowerObserver(bluetooth: bluetooth)
+        let observer = makeObserver(bluetooth)
         bluetoothPower = observer
         controllersEnabled = true
         observer.start()
@@ -143,6 +159,8 @@ final class BridgeModel: ObservableObject {
         controllersEnabled = false
         availability = .unknown
         sides.removeAll()
+        lastButton = nil
+        lastRestart = nil
         restartDeadline = nil
         record("Controllers disconnected")
     }

@@ -20,3 +20,5 @@
 - M6.2 audit after `e8d595d`. All six XCTest cases passed. The three local exports are ignored and preserved. See [remaining checks](docs/HARDWARE_TESTING.md#m62--remaining-checks) for the short hardware session and fresh setup. No repeat endurance ride needed. Event timestamps alone cannot establish physical press-to-message time. M5.2 optional raw hex remains unimplemented.
 
 - M4.3 software timing implemented in the app and CLI. Seven XCTest cases passed, including seven queued presses on loopback and timing export formatting. Next collect a short app log on hardware. Physical press latency remains unmeasured.
+
+- M5.1/M5.2 app model tests passed for control actions, mode persistence, restart deadlines, simulated client recovery, repeated sleep/wake and post-stop cleanup. Disconnect now clears stale button and reset labels. All ten XCTest cases and the TCP smoke test passed. Next package the updated app for hands-on checks.
